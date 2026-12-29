@@ -1,0 +1,34 @@
+ahlan-app	10min-quraan-app	date	subject
+e84c514cd8e4a67af4f0f5e8856151e0491c9d49	1ed05cdc949528bfc83fdc493b5db343ce72209c	2026-12-25	Add a ten-minute daily Quran lesson app covering Al-Fatiha and Juz Amma
+d005649880ea10b4578d71a209b5c636973e4358	f3deafb1696f6876e3518d732fc96b4b97c78df3	2026-12-25	عشر دقائق مع القرآن: عروض بصرية وقراءة ليلية وتحسين التدريب
+bd79bea6205f7c21376a2bbfd7c6cf4c7453af3b	f9c2e085d9073e1df4b7a4ffadcd479d5b4451d7	2026-12-25	عشر دقائق مع القرآن: إعادة تصميم الواجهة ودرس بالبطاقات
+de9c10ddc26bc35c5782c8224411aa925955630a	8609bc29d403bad1cef4b8ef7e6842d03ee4e5f8	2026-12-25	Quran app draft 4: real photos, Najdi-dialect tadabbur, flexible daily goal
+c47edd22b0416951932c4470a58b6ad8cfa03680	fca817c8678e73c8d0df2a7838c57bb8af2a66ff	2026-12-25	Quran app: replace photographs with original painted illustrations
+607bfd59e18f3db7863718e1402b9464d970cda0	fa9474ecf1d709b1f86fd9e7915b2d07ed473001	2026-12-25	Quran app: storytelling tadabbur sittings with sourced quotes
+37ee83a0198ddfa2cdd2570c7b22a5ab5f1e21ac	cc895e33d52f6b0c4180edbbb84afd21beb22965	2026-12-25	Quran app: five colour-coded stations, intro page and literary sermons
+a28e2be1df5442d55cadee77745464525c6f032a	b0901b92f1449911c1945e57466636002f8a76ff	2026-12-25	Quran app: weekly garden, planting metaphor intro and per-section icons
+89ab1c85d246d2afc0d9f00cb619e7d94f74aad6	eda6e0449248a10ba178ff1c22cad61d4bfcdb30	2026-12-26	Quran app: illustrated colour icons, distinct badges and a brand mark
+c16b9966cd2f3109b3ad96cf8cc68e4cbbea0b05	1ce02f87c757a5c3933fa86c43b1d4ac49223815	2026-12-26	Quran app: olive identity, new mark and ten-dot daily progress
+09f9a09bfa63f62256674837c923db985889911a	1c840fb5db27c4005c154d9623c328f808c61c83	2026-12-26	Quran app: soften whites to an olive white
+6cf6e6f7c03312543c869d67dfb9c90107aabe23	e09c40424a0b395a1a08d00517b6474455ff8ea5	2026-12-26	مجلس التدبر: قصص ومواعظ أطول بصوت راوي المجلس، و٥٠ لوحة جديدة بين الفقرات
+2ba62a34e8780354678e9a74b6a38f4653806a2a	63b28bac3444eebc110ef20be9594172faf73cb8	2026-12-27	Tie every majlis story to its verse and add revelation context
+98b2440b70af5d8c23a6bcbb42a838ea2af4115d	614cc4c3b10ff61d799e9abcdb848f07b1308e49	2026-12-27	Quran page: content security policy written by the build
+2b41895cb21c679e553c9489d2d88bfc7f949dc0	df8eff2443dec08cc34a62ef6234ddbdb77af29b	2026-12-27	Merge the work on the Quran page into the default branch
+218341bee934811628baa6d7f64efe08fa2c28d0	af11087226addfa59017372f784312c6ecc34b37	2026-12-28	Add the source of the 30 second Quran app film
+363b6e6344b896d3d2bdddbf2e42d2a5a493ebab	65b08070c08c4eade64e84f309e43f4b139631ff	2026-12-28	Rework the Quran app film: faster cuts, daily time choice, reflection and consistency
+7829dc1bfed57bba83addf90814b59819d8f332b	ad3d868c0863157f33b04952f74a0885ff1accf7	2026-12-28	المسودة الثالثة للفيديو: عالم واحد متصل، ولقطات حية من الموقع، ونطق مدقق
+87d63aeccc84e54c00a8c9fb13f1f7ba4ad329bc	8a57848c7ba33be1ba929b5cea0afc9281e332b1	2026-12-28	المسودة الرابعة للفيديو: بناء على المسودة الأولى مع إضافة الوقت والنزول والتدبر والمداومة
+3483753aee7e5fbd746616201ba2c2479a829adc	751568ce3e572a4032a80cbbedb5821e3eefcfc1	2026-12-28	Promo video draft 5: features shown large, plus text size, days and reading colours
+5f32568810b85286053e5032a43dfdabfc0ee7d5	e5f71e065a9589e8038b9f89b23550ce10cd1811	2026-12-28	Android and iPhone app built from quran.html: offline lessons, daily reminder, second copy of progress
+734e68a8ecd7a8555147cab01c6a914461c40981	638f4aea4ef6d889741e60933f27450cea3e6d63	2026-12-28	Track the app's package files
+4dd514512214757bb29a0dc1f0266b2d9b8879f4	21a79f2449c4910b4dec14ba6de1fe6a25951b90	2026-12-28	Privacy page, store texts and app guide [skip ci]
+3d3dcb9340266c74658cd69fff18252b4216d1a0	13d448f36666893005d080abe3a5d1bdb955d47a	2026-12-28	Use a Playwright version that supports the CI system [skip ci]
+c826459c34aace61cfde485f78cec821f2cbed17	647f87fa0cfe0601f0dd0d3fa281374fc295c3ac	2026-12-28	App build: keep lint crash from stopping the build, collect the files in a draft release
+fe10845207699a8b24945dd87c7a78b9ecb6665e	f34b26933f148b3dc7d62dbca34c54f8952c78dc	2026-12-28	Name the iPhone test target [skip ci]
+3c5620973eb36cb056a3b62cec7659030b6e3692	f34e0ad43fd8354315bcae5f8cbf96f437abef9f	2026-12-28	Emulator: fixed device folder, and keep the built files even when a phone test fails
+3238d5e7fd2597b7abcf86150ff2fba6e8886750	1e6c37aae1e9670105671f189a8c878dfbed7a58	2026-12-28	App: readable system bars on older Android and on iPhone; phone tests count their results
+5e63fb6a261e7f311a827a652ad3fcd61ca465e3	e00bacc22f7248e97d0889def8096d3c357e9c6b	2026-12-29	Android: dark frame behind the system bars on older WebViews; tests on Android 14, 15 and 16
+e7b229df02ea81d842039f361b35aa9fb700ac25	9e0b4eae940eed801e42e7274d1260041d6c7f57	2026-12-29	iPhone: the daily reminder comes on its day, not thirty at once; test waits for a real reminder
+81c457d24ba744362cb23a2073ec34cd74077601	340f647bf827cc2a30b176b5e16f8ef718441ec7	2026-12-29	iPhone test: find each time wheel by its value
+db6ef50f473d7ae017a96a9d29758f6a17406680	f5ac99bba6960d6dcc857e74132b59541b2eb2a5	2026-12-29	iPhone test: Arabic AM and PM in the time wheels
+806a5747daaf099773071d3f79e36ea64dd460ed	3c993967c66cf0b7236092143267898593feddaf	2026-12-29	iPhone test: close the time wheels before going on

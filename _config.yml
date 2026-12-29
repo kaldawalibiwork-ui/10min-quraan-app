@@ -1,0 +1,10 @@
+# GitHub Pages: publish the pages only, not the source
+title: عشر دقائق مع القرآن
+exclude:
+  - mobile
+  - quran-src
+  - media
+  - docs
+  - security
+  - tools
+  - "*.md"

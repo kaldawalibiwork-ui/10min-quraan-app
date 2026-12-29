@@ -1,7 +1,7 @@
 name: Mobile app
 on:
   push:
-    paths: [mobile/**, quran.html, .github/workflows/mobile.yml]
+    paths: [mobile/**, quran.html, security/check.py, .github/workflows/mobile.yml]
   workflow_dispatch:
 permissions:
   contents: read
@@ -114,7 +114,7 @@ jobs:
         with: { node-version: 24 }
       - run: npm ci && python3 make.py && npx cap sync ios && xcodebuild -version
       - name: Device build
-        run: xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -derivedDataPath dd-dev CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=${{ github.run_number }} build | tail -40
+        run: xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -derivedDataPath dd-dev CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=$((100 + ${{ github.run_number }})) build | tail -40
         shell: bash -eo pipefail {0}
       - name: Unsigned iPhone file
         run: mkdir -p ipa/Payload && cp -R dd-dev/Build/Products/Release-iphoneos/App.app ipa/Payload/ && (cd ipa && zip -qry ashr-daqaiq-unsigned.ipa Payload)

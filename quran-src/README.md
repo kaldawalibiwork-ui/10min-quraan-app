@@ -22,3 +22,11 @@
 ## نسختا الصفحة
 
 يكتب البناء `quran.html` وفيه سياسة CSP ببصمة السكربت، ويكتب `quran-src/out/quran-artifact.html` بلا هذه السياسة لصفحة claude.ai، لأن المنصة تضيف سكربت المزامنة.
+
+## الفيديو التعريفي
+
+`video/film.html` الفيلم، و`layers.py` لوحاته ولقطات الشاشة، و`voice/1.wav` إلى `9.wav` جمل التعليق بترتيب المشاهد، ونصها في `script.txt`. والفيديو النهائي في `../media/`.
+
+```
+python3 video/sound.py مجلد_العمل video/voice/{1..9}.wav     # يحتاج نموذج faster-whisper، ومساره في WM
+```

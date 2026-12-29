@@ -1,0 +1,17 @@
+node_modules/
+/package.json
+/package-lock.json
+.DS_Store
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+__pycache__/
+*.log
+*.bak
+quran-src/out/
