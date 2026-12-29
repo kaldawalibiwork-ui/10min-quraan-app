@@ -7,4 +7,6 @@ exclude:
   - docs
   - security
   - tools
+  - dist
+  - wrangler.jsonc
   - "*.md"

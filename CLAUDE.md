@@ -5,6 +5,7 @@
 ```
 node tools/security-check.mjs                    # الكود وتاريخ Git والمكتبات
 node tools/security-check.mjs https://الموقع     # ومعها الموقع المنشور
+node tools/attack-pages.mjs                     # هجوم فعلي على الصفحة بنسخ تقدم خبيثة
 ```
 
 `quran.html` يحميها CSP ببصمة السكربت. لا تعدلها يدويا، فهي ناتج `quran-src/build.py` الذي يكتب البصمة. وإن عدلت مباشرة لضرورة فشغل `python3 security/check.py --fix`، وإلا توقفت الصفحة.

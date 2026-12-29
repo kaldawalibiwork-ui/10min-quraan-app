@@ -1,0 +1,36 @@
+name: Publish the site
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: publish
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - name: Check the two secrets
+        run: |
+          for n in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID; do
+            [ -n "${!n}" ] || { echo "::error::Missing secret $n (Settings, Secrets and variables, Actions)"; bad=1; }
+          done
+          [ -z "$bad" ]
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: python3 security/check.py && node tools/security-check.mjs
+      - run: python3 tools/site.py
+      - name: Publish
+        run: npx --yes wrangler@4.177.0 deploy 2>&1 | tee out.txt; exit ${PIPESTATUS[0]}
+      - name: Check the live site
+        run: |
+          url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' out.txt | head -1)
+          [ -n "$url" ] || { echo "::warning::No workers.dev address found, live check skipped"; exit 0; }
+          for i in 1 2 3 4 5 6; do curl -fsS -o /dev/null "$url/" && break; sleep 10; done
+          node tools/security-check.mjs "$url"
+          echo "### $url" >> "$GITHUB_STEP_SUMMARY"

@@ -9,7 +9,7 @@ const save0=save;
 save=()=>{save0();mirror();planRem()};
 async function restore(){
   const r=await quietly(call('Preferences','get',{key:KEY}));if(!r?.value)return;
-  try{const o=JSON.parse(r.value);if(valid(o)&&(o.at||0)>(S.at||0)){S={...fresh(),...o};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}applyMode();if(!ses)draw()}}catch(e){}
+  try{const o=JSON.parse(r.value);if(valid(o)&&(o.at||0)>(S.at||0)){S=tidy(o);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}applyMode();if(!ses)draw()}}catch(e){}
 }
 
 /* التذكير: ثلاثون يومًا مقبلة تتجدد عند كل فتح، ولا يأتي في يوم أتممت درسه */

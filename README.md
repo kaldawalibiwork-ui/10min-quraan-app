@@ -16,6 +16,7 @@
 | `media/ashr-daqaiq-video.mp4` | الفيديو التعريفي النهائي |
 | `mobile/` | تطبيقا الأندرويد والآيفون واختباراتهما. [الدليل](mobile/README.md) |
 | `mobile/store/` | نصوص المتجرين وصورهما |
+| [docs/PUBLISH.md](docs/PUBLISH.md) | نشر الموقع لعدد كبير من الزوار |
 | `security/` و `tools/` | فحوص الأمان. القواعد في [CLAUDE.md](CLAUDE.md) |
 | `docs/` | [سجل النقل](docs/MIGRATION.md) من المستودع السابق |
 
