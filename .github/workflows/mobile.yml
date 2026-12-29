@@ -148,7 +148,11 @@ jobs:
         run: |
           bad=0
           for i in 1 2 3 4; do
+            # The simulator keeps the saved progress after the app is removed, so clear it as well
+            xcrun simctl terminate "$DEVICE" app.ashrdaqaiq.quran || true
+            xcrun simctl spawn "$DEVICE" defaults delete app.ashrdaqaiq.quran || true
             xcrun simctl uninstall "$DEVICE" app.ashrdaqaiq.quran
+            xcrun simctl spawn "$DEVICE" defaults read app.ashrdaqaiq.quran 2>&1 | cut -c1-200 || true
             xcodebuild test-without-building -project ios/App/App.xcodeproj -scheme Check -destination "id=$DEVICE" -derivedDataPath dd -only-testing:AppUITests/AppUITests/testFreshTap -resultBundlePath "fresh$i.xcresult" | tee "shots/fresh$i.log" | grep -E "error:|Test Case.*(passed|failed)" || bad=1
             grep -q "TEST EXECUTE SUCCEEDED" "shots/fresh$i.log" || bad=1
           done

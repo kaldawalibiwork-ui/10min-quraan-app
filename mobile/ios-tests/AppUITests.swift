@@ -104,7 +104,7 @@ final class AppUITests: XCTestCase {
     /// أول فتح بعد تثبيت جديد، والمحاكي يعمل منذ مدة: أول لمسة يجب أن تستجيب
     func testFreshTap() {
         app.launch()
-        XCTAssertTrue(button("ابدأ أول درس").waitForExistence(timeout: 60)); pageVisible()
+        XCTAssertTrue(button("ابدأ أول درس").waitForExistence(timeout: 60), "ليست شاشة الترحيب، فالتجربة لا تصح"); pageVisible()
         button("ابدأ أول درس").tap()
         let first = button("ابدأ الدرس").waitForExistence(timeout: 10)
         shot("fresh-\(first ? "ok" : "lost")")
