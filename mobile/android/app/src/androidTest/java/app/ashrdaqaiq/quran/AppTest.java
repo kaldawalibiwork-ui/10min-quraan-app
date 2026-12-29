@@ -115,7 +115,15 @@ public class AppTest {
         until("document.querySelector('nav [aria-current]').dataset.tab==='today'", 8);
     }
 
+    /** زر الرجوع يذهب إلى النافذة التي في الواجهة، والهاتف حديث الإقلاع قد يضع فوقنا نافذة غيرنا. */
     private void back() throws Exception {
+        boolean[] front = new boolean[1];
+        for (int i = 0; i < 240 && !front[0]; i++) {
+            app.onActivity(a -> front[0] = a.hasWindowFocus());
+            if (!front[0]) Thread.sleep(250);
+        }
+        assertTrue("نافذة التطبيق ليست في الواجهة", front[0]);
+        InstrumentationRegistry.getInstrumentation().waitForIdleSync();
         InstrumentationRegistry.getInstrumentation().getUiAutomation().performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK);
         Thread.sleep(700);
     }
