@@ -85,12 +85,29 @@ final class AppUITests: XCTestCase {
         if !web.staticTexts["وقت التذكير"].exists { tap("الإعدادات") }
     }
 
+    /// اللمسة الأولى بعد كل فتح يجب أن تستجيب. نعد اللمسات حتى الاستجابة في خمس مرات فتح
+    func testFirstTap() {
+        continueAfterFailure = true
+        var taps: [Int] = []
+        for i in 0..<5 {
+            app.launch()
+            let label = i == 0 ? "ابدأ أول درس" : "الإعدادات", answer = i == 0 ? button("ابدأ الدرس") : web.buttons["تم"].firstMatch
+            XCTAssertTrue(button(label).waitForExistence(timeout: 60)); pageVisible()
+            var n = 0
+            while n < 4 && !answer.exists { n += 1; button(label).tap(); _ = answer.waitForExistence(timeout: 8) }
+            taps.append(answer.exists ? n : 99)
+            app.terminate()
+        }
+        XCTAssertEqual(taps, [1, 1, 1, 1, 1], "عدد اللمسات حتى الاستجابة في كل فتح")
+    }
+
     func testJourney() {
         app.launch()
         XCTAssertTrue(web.waitForExistence(timeout: 60))
-        XCTAssertTrue(button("ابدأ أول درس").waitForExistence(timeout: 60))
+        /* الاختبار السابق فتح التطبيق، فنبدأ من أي الشاشتين */
+        XCTAssertTrue(web.buttons.matching(NSPredicate(format: "label CONTAINS %@ OR label CONTAINS %@", "ابدأ أول درس", "ابدأ الدرس")).firstMatch.waitForExistence(timeout: 60))
         pageVisible(); shot("1-hello")
-        tap("ابدأ أول درس")
+        if button("ابدأ أول درس").exists { tap("ابدأ أول درس") }
         XCTAssertTrue(button("ابدأ الدرس").waitForExistence(timeout: 15))
         shot("2-today")
 
