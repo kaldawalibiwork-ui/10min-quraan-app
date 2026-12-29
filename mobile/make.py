@@ -3,7 +3,7 @@
 
 python3 make.py            يبني مجلد www
 """
-import os, re, sys
+import os, re, shutil, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', 'security'))
@@ -38,7 +38,7 @@ def light_dark(css):
 h = read('..', 'quran.html')
 h = rep(h, 'content="width=device-width,initial-scale=1"', 'content="width=device-width,initial-scale=1,viewport-fit=cover"')
 h = re.sub(r'<meta name="claude:search"[^>]*>\n?', '', h)
-h = rep(h, 'موقع تتعلم فيه آيات', 'تطبيق تتعلم فيه آيات')
+h = rep(h, 'هذا الموقع يعلّمك', 'هذا التطبيق يعلّمك')
 h = rep(h, 'على هذا بُني الموقع', 'على هذا بُني التطبيق')
 h = rep(h, 'تعرّف على الموقع ومزاياه', 'تعرّف على التطبيق ومزاياه')
 h = rep(h, 'اسمح به في المتصفح، أو افتح ملف البرنامج مباشرة. ويمكنك', 'اسمح به لهذا التطبيق من إعدادات الجهاز. ويمكنك')
@@ -55,5 +55,9 @@ h = rep(h, 'applyMode();draw();\n}\n</script>', read('app.js') + 'applyMode();dr
 h = set_hash(h)
 os.makedirs(os.path.join(HERE, 'www'), exist_ok=True)
 open(os.path.join(HERE, 'www', 'index.html'), 'w', encoding='utf-8').write(h)
+shutil.rmtree(os.path.join(HERE, 'www', 'quran-pics'), ignore_errors=True)
+shutil.copytree(os.path.join(HERE, '..', 'quran-pics'), os.path.join(HERE, 'www', 'quran-pics'))
+if lost := set(re.findall(r'url\(quran-pics/([\w-]+\.webp)\)', h)) - set(os.listdir(os.path.join(HERE, 'www', 'quran-pics'))):
+    sys.exit(f'لوحات ناقصة: {lost}')
 open(os.path.join(HERE, 'www', 'old.html'), 'w', encoding='utf-8').write(read('old.html'))
 print('www/index.html', len(h.encode()) // 1024, 'KB')

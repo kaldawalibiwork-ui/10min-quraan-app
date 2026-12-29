@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""يجهز مجلد النشر dist/: صفحة الموقع وحدها مع ترويسات الأمان.   python3 tools/site.py"""
+"""يجهز مجلد النشر dist/: صفحة الموقع ولوحاتها مع ترويسات الأمان.   python3 tools/site.py"""
 import pathlib, re, shutil
 
 R = pathlib.Path(__file__).resolve().parent.parent
@@ -20,5 +20,8 @@ D.mkdir()
   Permissions-Policy: camera=(), geolocation=(), payment=(), microphone=(self)
   Strict-Transport-Security: max-age=31536000
   Cross-Origin-Opener-Policy: same-origin
+/quran-pics/*
+  Cache-Control: public, max-age=604800
 """, 'utf-8')
-print('dist', sum(f.stat().st_size for f in D.iterdir()) // 1024, 'KB')
+shutil.copytree(R / 'quran-pics', D / 'quran-pics')
+print('dist', sum(f.stat().st_size for f in D.rglob('*') if f.is_file()) // 1024, 'KB')

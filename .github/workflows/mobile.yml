@@ -1,7 +1,7 @@
 name: Mobile app
 on:
   push:
-    paths: [mobile/**, quran.html, security/check.py, .github/workflows/mobile.yml]
+    paths: [mobile/**, quran.html, quran-pics/**, security/check.py, .github/workflows/mobile.yml]
   workflow_dispatch:
 permissions:
   contents: read

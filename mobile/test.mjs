@@ -6,7 +6,11 @@ import http from 'node:http';
 import assert from 'node:assert/strict';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const page0 = readFileSync(new URL('./www/index.html', import.meta.url));
-const srv = http.createServer((q, r) => { r.setHeader('content-type', 'text/html; charset=utf-8'); r.end(q.url === '/' ? page0 : ''); }).listen(0);
+const N = JSON.parse(String(page0).match(/<script[^>]*id="?data"?[^>]*>([\s\S]*?)<\/script>/)[1]).lessons.length;
+const srv = http.createServer((q, r) => {
+  const pic = /^\/quran-pics\/([a-z0-9]+)\.webp$/.exec(q.url);
+  if (pic) { r.setHeader('content-type', 'image/webp'); return r.end(readFileSync(new URL(`./www/quran-pics/${pic[1]}.webp`, import.meta.url))); }
+  r.setHeader('content-type', 'text/html; charset=utf-8'); r.end(q.url === '/' ? page0 : ''); }).listen(0);
 await new Promise((r) => srv.once('listening', r));
 const URL0 = `http://localhost:${srv.address().port}/`;
 const b = await chromium.launch(), done = [];
@@ -112,13 +116,22 @@ const tests = {
     assert.ok(await p.evaluate(() => document.querySelector('.les .top button').getBoundingClientRect().top >= 40 && document.querySelector('.foot [data-next]').getBoundingClientRect().bottom <= innerHeight - 34));
     fine(p, 'حواف الشاشة');
   },
+  async pics() {
+    const p = await open({ seed: base() });
+    const r = await p.evaluate(async () => {
+      const ks = [...new Set([...document.querySelector('style').textContent.matchAll(/url\((quran-pics\/[^)]+)\)/g)].map((m) => m[1]))];
+      const bad = (await Promise.all(ks.map((k) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i.naturalWidth === 960 ? '' : k); i.onerror = () => ok(k); i.src = k; })))).filter(Boolean);
+      return { n: ks.length, bad };
+    });
+    assert.ok(r.n > 200); assert.deepEqual(r.bad, []); fine(p, `اللوحات: ${r.n}`);
+  },
   async csp() {
     const p = await open({ seed: base({ notes: { '1-1': '<img src=x onerror="window.__x=1">' } }) }); await p.locator('nav [data-tab=me]').click(); await p.waitForTimeout(150);
     assert.equal(await p.evaluate(() => window.__x), undefined);
     assert.equal(await p.evaluate(() => new Promise((r) => { const s = document.createElement('script'); s.textContent = 'window.__y=1'; document.body.append(s); setTimeout(() => r(window.__y), 100); })), undefined); done.push('منع الحقن');
   },
 };
-/* الدروس الأربعة والستون: كل محطة وكل بطاقة، بأربع حالات للشاشة والخط */
+/* الدروس كلها: كل محطة وكل بطاقة، بأربع حالات للشاشة والخط */
 const all = (fs, w, h, mode, from, to) => async () => {
   const p = await open({ seed: base({ fs, mode }) }, { viewport: { width: w, height: h } });
   const n = await p.evaluate(async ([from, to]) => {
@@ -138,7 +151,7 @@ const all = (fs, w, h, mode, from, to) => async () => {
   }, [from, to]);
   assert.deepEqual(n.bad, []); assert.equal(n.done, to - from); fine(p, `الدروس ${from + 1}-${to}، خط ${fs}، عرض ${w}، ${n.cards} شاشة`);
 };
-for (const [i, [fs, w, h, m]] of [[1, 390, 844, 'day'], [1.45, 320, 568, 'dark'], [1.2, 820, 1180, 'night']].entries()) for (let k = 0; k < 64; k += 32) tests[`all${i}-${k}`] = all(fs, w, h, m, k, k + 32);
+for (const [i, [fs, w, h, m]] of [[1, 390, 844, 'day'], [1.45, 320, 568, 'dark'], [1.2, 820, 1180, 'night']].entries()) for (let k = 0; k < N; k += 28) tests[`all${i}-${k}`] = all(fs, w, h, m, k, Math.min(N, k + 28));
 
 const res = await Promise.allSettled(Object.entries(tests).map(async ([k, f]) => { try { await f(); } catch (e) { throw new Error(k + ': ' + (e.message || e)); } }));
 await b.close(); srv.close();
