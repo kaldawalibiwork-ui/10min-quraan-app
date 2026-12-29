@@ -85,6 +85,7 @@ document.addEventListener('visibilitychange',wake);
 if(nat){
   Cap.addListener('App','backButton',goBack);
   Cap.addListener('LocalNotifications','localNotificationActionPerformed',()=>{if(!ses){tab='today';tl=null;rv=null;draw()}});
-  restore().then(()=>planRem()).finally(()=>quietly(call('SplashScreen','hide')));
+  /* شاشة البداية تنتظر استعادة التقدم وحدها، لا جدولة التذكير */
+  restore().finally(()=>quietly(call('SplashScreen','hide'))).then(()=>planRem());
 }
 window.__app={get S(){return S},remList,goBack,panel,nat};

@@ -26,6 +26,12 @@ final class AppUITests: XCTestCase {
         }
     }
 
+    /// الأزرار تظهر للاختبار قبل أن تنزاح شاشة البداية. وهي لون واحد، فصورتها أصغر بكثير من صورة الصفحة
+    func pageVisible() {
+        for _ in 0..<90 where XCUIScreen.main.screenshot().pngRepresentation.count < 400_000 { sleep(1) }
+        XCTAssertGreaterThan(XCUIScreen.main.screenshot().pngRepresentation.count, 400_000, "بقيت شاشة البداية")
+    }
+
     func tap(_ part: String, _ wait: TimeInterval = 20) {
         let b = button(part)
         if !b.waitForExistence(timeout: wait) { shot("missing"); XCTFail("لا يوجد زر: \(part)\n\(app.debugDescription.prefix(3000))") }
@@ -83,7 +89,7 @@ final class AppUITests: XCTestCase {
         app.launch()
         XCTAssertTrue(web.waitForExistence(timeout: 60))
         XCTAssertTrue(button("ابدأ أول درس").waitForExistence(timeout: 60))
-        sleep(2); shot("1-hello")
+        pageVisible(); shot("1-hello")
         tap("ابدأ أول درس")
         XCTAssertTrue(button("ابدأ الدرس").waitForExistence(timeout: 15))
         shot("2-today")
@@ -118,7 +124,7 @@ final class AppUITests: XCTestCase {
         shot("5-recorded")
         app.terminate(); app.launch()
         XCTAssertTrue(button("أكمل الدرس").waitForExistence(timeout: 60), "ضاع التقدم بعد إعادة الفتح")
-        shot("6-resumed")
+        pageVisible(); shot("6-resumed")
         for (i, t) in ["الدروس", "السور", "المراجعة", "رحلتي"].enumerated() { tap(t); sleep(1); shot("7-\(i)") }
     }
 }
