@@ -103,6 +103,8 @@ final class AppUITests: XCTestCase {
 
     /// أول فتح بعد تثبيت جديد، والمحاكي يعمل منذ مدة: أول لمسة يجب أن تستجيب
     func testFreshTap() {
+        /* المحاكي يبقي التقدم المحفوظ بعد حذف التطبيق، فنحجبه في هذا الفتح وحده */
+        app.launchArguments += ["-CapacitorStorage.ashr-v1", "none"]
         app.launch()
         XCTAssertTrue(button("ابدأ أول درس").waitForExistence(timeout: 60), "ليست شاشة الترحيب، فالتجربة لا تصح"); pageVisible()
         button("ابدأ أول درس").tap()
