@@ -123,7 +123,6 @@ public class AppTest {
             if (!front[0]) Thread.sleep(250);
         }
         assertTrue("نافذة التطبيق ليست في الواجهة", front[0]);
-        InstrumentationRegistry.getInstrumentation().waitForIdleSync();
         InstrumentationRegistry.getInstrumentation().getUiAutomation().performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK);
         Thread.sleep(700);
     }

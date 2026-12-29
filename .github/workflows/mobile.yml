@@ -69,9 +69,11 @@ jobs:
           export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
           yes | sdkmanager --install "$IMG" emulator platform-tools > /dev/null
           echo no | avdmanager create avd -n t -k "$IMG" -d pixel_6 --force
-          nohup emulator -avd t -no-window -no-boot-anim -no-snapshot -gpu ${{ matrix.api == 34 && 'swangle_indirect' || 'swiftshader_indirect' }} -memory 3072 -cores 4 ${{ matrix.api != 36 && '-feature -Vulkan' || '' }} > "$RUNNER_TEMP/emu.log" 2>&1 &
+          nohup emulator -avd t -no-window -no-boot-anim -no-snapshot -gpu ${{ matrix.api == 34 && 'swangle_indirect' || 'swiftshader_indirect' }} -memory 3072 -cores 4 -feature -Vulkan > "$RUNNER_TEMP/emu.log" 2>&1 &
           timeout 600 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -60 "$RUNNER_TEMP/emu.log"; ls -la /dev/kvm; exit 1; }
           adb shell settings put global window_animation_scale 0; adb shell settings put global transition_animation_scale 0
+          # A phone that has just started is still installing its own services. Begin once they are done, five minutes at most
+          for i in $(seq 30); do L=$(adb shell cat /proc/loadavg | cut -d' ' -f1); echo "load $L"; awk "BEGIN{exit !($L<3)}" && break; sleep 10; done
           adb shell dumpsys package com.google.android.webview | grep -m1 versionName || true
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
       - name: Tests on the phone
