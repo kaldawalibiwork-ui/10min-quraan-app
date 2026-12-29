@@ -139,9 +139,22 @@ jobs:
           pick() { xcrun simctl list devices available | grep -E "$1" | tail -1 | grep -oE '[0-9A-F-]{36}'; }
           D=$(pick '${{ matrix.pick }}'); echo "$D"
           xcodebuild build-for-testing -project ios/App/App.xcodeproj -scheme Check -destination "id=$D" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO | tail -15
-          xcodebuild test-without-building -project ios/App/App.xcodeproj -scheme Check -destination "id=$D" -derivedDataPath dd -resultBundlePath ${{ matrix.device }}.xcresult | tail -60
+          echo "DEVICE=$D" >> "$GITHUB_ENV"; mkdir -p shots
+          xcodebuild test-without-building -project ios/App/App.xcodeproj -scheme Check -destination "id=$D" -derivedDataPath dd -skip-testing:AppUITests/AppUITests/testFreshTap -resultBundlePath ${{ matrix.device }}.xcresult | tee shots/xcodebuild.log | grep -E "error:|Test Case|Executed|TEST EXECUTE"
+      # The simulator has been running for a while by now, so a lost tap here would be the app's own fault
+      - name: First tap after a fresh install, four times
+        if: always() && env.DEVICE != ''
+        shell: bash -o pipefail {0}
+        run: |
+          bad=0
+          for i in 1 2 3 4; do
+            xcrun simctl uninstall "$DEVICE" app.ashrdaqaiq.quran
+            xcodebuild test-without-building -project ios/App/App.xcodeproj -scheme Check -destination "id=$DEVICE" -derivedDataPath dd -only-testing:AppUITests/AppUITests/testFreshTap -resultBundlePath "fresh$i.xcresult" | tee "shots/fresh$i.log" | grep -E "error:|Test Case.*(passed|failed)" || bad=1
+            grep -q "TEST EXECUTE SUCCEEDED" "shots/fresh$i.log" || bad=1
+          done
+          exit $bad
       - if: always()
-        run: for d in phone pad; do [ -d $d.xcresult ] && xcrun xcresulttool export attachments --path $d.xcresult --output-path shots/$d || true; done
+        run: for d in phone pad fresh1 fresh2 fresh3 fresh4; do [ -d $d.xcresult ] && xcrun xcresulttool export attachments --path $d.xcresult --output-path shots/$d || true; done
       - if: always()
         uses: actions/upload-artifact@v4
         with:

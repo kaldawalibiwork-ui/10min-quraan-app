@@ -101,6 +101,16 @@ final class AppUITests: XCTestCase {
         XCTAssertEqual(taps, [1, 1, 1, 1, 1], "عدد اللمسات حتى الاستجابة في كل فتح")
     }
 
+    /// أول فتح بعد تثبيت جديد، والمحاكي يعمل منذ مدة: أول لمسة يجب أن تستجيب
+    func testFreshTap() {
+        app.launch()
+        XCTAssertTrue(button("ابدأ أول درس").waitForExistence(timeout: 60)); pageVisible()
+        button("ابدأ أول درس").tap()
+        let first = button("ابدأ الدرس").waitForExistence(timeout: 10)
+        shot("fresh-\(first ? "ok" : "lost")")
+        XCTAssertTrue(first, "ضاعت أول لمسة بعد التثبيت")
+    }
+
     func testJourney() {
         app.launch()
         XCTAssertTrue(web.waitForExistence(timeout: 60))
