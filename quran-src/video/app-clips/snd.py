@@ -5,7 +5,8 @@ K=sys.argv[1]; R=48000; V={
 'beat':dict(D=26.4,bpm=100,vo=[('f1_4',.45),('c2_4',3.75),('c3_3',7.35),('d4_6',10.95),('f5_0',14.55),('f6_7',18.3),('c7_3',22.0)]),
 'day':dict(D=32.5,bpm=66,vo=[('a1_4',1.2),('a2_3',6.3),('a3_1',11.5),('a4_3',18.0),('a5_0',23.7),('a6_3',28.3)]),
 'paper':dict(D=30,bpm=92,vo=[('b1_3',1.0),('e3_4',6.5),('b3_4',12.9),('b4_3',18.7),('b5_6',24.3)]),
-'shatat':dict(D=45,bpm=60,vo=[('s1_0',1.1),('s2_4',4.5),('s3_7',10.7),('t4_3',16.3),('s5_3',20.4),('s6_7',26.3),('s7_2',32.9),('s8_0',41.0)])}[K]
+'shatat':dict(D=45,bpm=60,vo=[('s1_0',1.1),('s2_4',4.5),('s3_7',10.7),('t4_3',16.3),('s5_3',20.4),('s6_7',26.3),('s7_2',32.9),('s8_0',41.0)]),
+'ihya':dict(D=30,bpm=60,vo=[('h1_2',1.2),('h2_5',6.0),('h3_6',19.1),('h4_6',25.9)])}[K]
 D,BPM=V['D'],V['bpm']; B=60/BPM; L=int(R*D); T=np.arange(L)/R; g=np.random.default_rng(5); hz=lambda m:440*2**((m-69)/12)
 f_=lambda x,f,k,o=2:sosfilt(butter(o,f,k,fs=R,output='sos'),x); ss=lambda a,b:(lambda u:u*u*(3-2*u))(np.clip((T-a)/(b-a),0,1))
 mu=np.zeros((L,2)); fx=np.zeros((L,2)); wet=np.zeros((L,2))
@@ -114,9 +115,27 @@ if K=='shatat':   # أصوات طبيعية فقط: ساعة، وتمرير، و
     for t0 in (30.9,43.3): add(fx,t0,tick(.14,900))
     nt=np.sin(2*np.pi*4350*T)*(np.maximum(0,np.sin(2*np.pi*27*T))**2)*(np.sin(2*np.pi*.95*T)>.1)*ss(20.5,23.5); nt=f_(nt,[3500,5500],'band'); fx+=np.stack([nt*.008,np.roll(nt,700)*.005],1)
     air=f_(g.normal(0,1,L),700,'low')*(1-.85*ss(14.55,14.7)*(1-ss(19.3,19.8))); fx+=np.stack([air,np.roll(air,999)],1)*.004; MV,WET=0,.1; mu+=1e-9
+if K=='ihya':    # أصوات طبيعية فقط: ريح، ثم سكون، فقطرة، فمطر، فحفيف نبات وطيور
+    st_=lambda y,k=999:np.stack([y,np.roll(y,k)],1); nz=lambda:g.normal(0,1,L); slow=lambda f,p:.5+.5*np.sin(2*np.pi*f*T+p)
+    w=f_(nz(),[180,620],'band')*(.35+.65*slow(.21,0)*slow(.13,1))+.5*f_(nz(),[620,1500],'band')*slow(.17,2)**2; fx+=st_(w*(1-ss(4.7,5.5)),2100)*.10
+    fx+=st_(f_(nz(),[90,260],'band')*ss(5.2,8.4)*(1-ss(8.9,9.02)))*.10
+    def plop(v,f0,f1,d): t=np.arange(int(d*R))/R; f=f0+(f1-f0)*np.exp(-t*34); return v*np.sin(2*np.pi*np.cumsum(f)/R)*np.exp(-t*15)*np.minimum(1,t/.0015)
+    add(fx,9.02,plop(1.5,560,190,.5)); add(fx,9.02,f_(plop(1.2,95,70,.6),160,'low')*2); add(fx,9.10,plop(.55,980,420,.3),.58)
+    for i in range(16): add(fx,9.2+g.uniform(0,.9)*g.random(),plop(g.uniform(.05,.16),g.uniform(1400,2600),g.uniform(700,1100),.12),g.uniform(.3,.7))
+    for i in range(26): t0=9.7+2.2*i/26; add(fx,t0,paperfx(.05+.05*g.random(),.16,1800,6500),g.uniform(.4,.6))
+    for i in range(8): add(fx,10.7+i*g.uniform(.10,.17),plop(.18,900+90*i,520,.14),.3+.05*i)
+    ra=ss(11.4,13.0)*(1-ss(15.6,18.2)); fx+=st_(f_(nz(),[1400,9000],'band')*ra,3100)*.040; fx+=st_(f_(nz(),[350,1400],'band')*ra)*.030
+    for i in range(420):
+        t0=g.uniform(11.6,17.6); add(fx,t0,plop(g.uniform(.02,.10)*float(np.interp(t0,[11.6,13,15.6,17.6],[.3,1,1,.1])),g.uniform(1500,4200),g.uniform(700,1700),.07),g.uniform(.05,.95))
+    gr=np.abs(f_(nz(),22,'low')); gr/=gr.max(); gz=ss(12,13)*(1-ss(17,18.5))+.8*ss(24.2,25.2)*(1-ss(27.2,28.6)); fx+=st_(f_(nz(),[2200,8000],'band')*gr*gz,1700)*.10
+    fx+=st_(f_(nz(),[250,1300],'band')*slow(.19,1)*ss(16.5,19),2500)*.048
+    def bird(t0,v,pan,kind):
+        for i in range(int(g.integers(2,6))): f=g.uniform(2700,3300) if kind else g.uniform(3700,4900); n=int(g.uniform(.05,.12)*R); t=np.arange(n)/R; add(fx,t0+i*g.uniform(.11,.17),np.sin(2*np.pi*(f*t+g.uniform(-7000,9000)*t*t)+(1.2*np.sin(2*np.pi*42*t) if kind else 0))*np.sin(np.pi*t/t[-1])**2*v,pan)
+    for t0 in (16.4,17.3,18.0,18.9,21.3,22.2,23.0,23.9,24.6,25.2,26.7,27.5,28.2,28.9,29.3): bird(t0,g.uniform(.018,.042),g.uniform(.1,.9),g.random()<.4)
+    MV,WET=0,.1; mu+=1e-9
 import os
 NM=os.environ.get('NOMUSIC')
-if NM or K=='shatat': MV=0
+if NM or K in ('shatat','ihya'): MV=0
 n=int(2.2*R); ir=np.stack([f_(g.normal(0,1,n),4500,'low')*np.exp(-np.arange(n)/R/.55) for _ in (0,1)],1); ir/=np.sqrt((ir**2).sum(0))
 mu/=np.sqrt((mu**2).mean())/.09; mu=np.tanh(mu*1.1)/1.1; mu=mu+np.stack([fftconvolve(mu[:,c],ir[:,c])[:L] for c in (0,1)],1)*WET; fx=fx+np.stack([fftconvolve(fx[:,c],ir[:,c])[:L] for c in (0,1)],1)*.25
 vo=np.zeros(L); spans=[]

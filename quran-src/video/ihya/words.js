@@ -1,0 +1,23 @@
+/* words.js مجلد [إطارات]: النص المكتوب فوق المقطع، إطارات شفافة ٢٤ في الثانية.
+   الآيتان تُسحبان من مصدر المصحف في build.py، وعبارة التفسير تُطابَق بالتفسير الميسر. node words.js w مجلد_المصادر */
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path');const Q=require('../app-clips/hook.js');
+let V17,V16;const TF='وهو القادر على تليين القلوب بعد قسوتها';
+const L=[{a:1,b:5.05,y:190,s:122,w:[['أرض',1.25],['ميتة.',1.6,1],['ما',2.3],['فيها',2.5],['ولا',2.85],['نبتة.',3.1]]},
+ {a:5.8,b:8.45,y:110,s:116,w:[['وتجيها..',6.02,1],['قطرة.',6.75,0,'#fff',176]]},
+ {a:18.9,b:21.35,y:170,s:118,w:[['تدري',19.15],['وش',19.45],['الآية',19.7,1],['اللي',20.2],['قبلها؟',20.5,0,'#ffe2a0']]},
+ {a:25.7,b:31,y:150,s:112,w:[['"وهو',25.95],['القادر',26.3],['على',26.9,1],['تليين',27.2,0,'#ffe2a0'],['القلوب',27.75,0,'#ffe2a0',0,1],['بعد',28.4],['قسوتها"',28.75]]}];
+const cl=u=>Math.max(0,Math.min(1,u)),io=u=>1-(1-cl(u))**3,sm=u=>{u=cl(u);return u*u*(3-2*u)};
+const word=(l,w,t)=>{const u=io((t-w[1])/.45),o=cl((l.b-t)/.35);return `<span style="display:inline-block;margin:0 .13em;color:${w[3]||'#fff'};${w[4]?`font-size:${w[4]}px;`:''}opacity:${u*o};transform:translateY(${(1-u)*26}px);filter:blur(${(1-u)*8}px)">${w[0]}</span>${w[2]||w[5]?'<br>':''}`};
+const ayah=(v,ref,a,b,y,s,t)=>t<a||t>b?'':`<div style="position:absolute;left:30px;right:30px;top:${y}px;text-align:center;color:#fff;font:400 ${s}px/1.82 AQ;text-shadow:0 4px 30px #000b,0 2px 6px #0008">${v.map((x,i)=>{const u=sm((t-a-.15-i*.75)/.9);return `<div style="opacity:${u*cl((b-t)/.4)};filter:blur(${(1-u)*10}px)">${x}</div>`}).join('')}<div style="font:600 42px/1.6 UI;color:#ffe9bd;margin-top:14px;opacity:${sm((t-a-2.2)/.6)*cl((b-t)/.4)}">${ref}</div></div>`;
+const frame=t=>{let h='';const g=(c,k,H)=>`<div style="position:absolute;inset:0 0 auto 0;height:${H}px;background:linear-gradient(${c},transparent);opacity:${k}"></div>`;
+ h+=g('#0d1410d0,#0d141099 55%',Math.max(sm((t-12.3)/.8)*cl((18.6-t)/.3)*.55,t>=18.6?sm((t-18.6)/.4)*(.95-.33*sm((t-25.6)/1.5)):0),1080);
+ for(const l of L)if(t>=l.a&&t<l.b)h+=`<div style="position:absolute;left:40px;right:40px;top:${l.y}px;text-align:center;font:700 ${l.s}px/1.36 KU;text-shadow:0 5px 34px #000c,0 2px 6px #0009">${l.w.map(w=>word(l,w,t)).join('')}</div>`;
+ h+=ayah(V17,'سورة الحديد، من الآية ١٧',12.5,18.55,70,112,t)+ayah(V16,'سورة الحديد، من الآية ١٦',21.45,25.65,64,108,t);
+ if(t>28.6)h+=`<div style="position:absolute;left:0;right:0;top:640px;text-align:center;font:600 42px/1.5 UI;color:#ffe9bd;text-shadow:0 2px 12px #000c;opacity:${sm((t-28.8)/.5)}">التفسير الميسر، سورة الحديد ١٧</div>`;
+ return h};
+(async()=>{const D=process.argv[2],S=process.argv[3],only=(process.argv[4]||'').split(',').filter(Boolean).map(Number);fs.mkdirSync(D,{recursive:true});
+ const hit=(d,n)=>{for(const e of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,e.name);if(e.isDirectory()){const r=hit(p,n);if(r)return r}else if(e.name===n)return p}},J=n=>JSON.parse(fs.readFileSync(hit(S,n),'utf8')),A=(j,k)=>(j.data||j).surahs[56].ayahs.find(a=>a.numberInSurah===k).text;
+ const q=J('quran-alquran-cloud.json'),m=J('ar.muyassar.json');const cut=(k,s0,n)=>{const w=A(q,k).split(' ').slice(s0);let i=0;return n.map(c=>w.slice(i,i+=c).join(' '))};V17=cut(17,0,[4,3]);V16=cut(16,1,[4,3,2]);const sk=v=>v.join(' ').normalize('NFD').replace(/[^\u0621-\u063A\u0641-\u064A\u0671 ]/g,'').replace(/ٱ/g,'ا');if(sk(V17)!=='اعلموا ان الله يحى الارض بعد موتها'||sk(V16)!=='الم يان للذين ءامنوا ان تخشع قلوبهم لذكر الله')throw Error('قطع الآية في غير موضعه: '+sk(V17)+' | '+sk(V16));if(!A(m,17).includes(TF)||L[3].w.map(w=>w[0]).join(' ').replace(/"/g,'')!==TF)throw Error('النص يخالف التفسير');
+ const css=fs.readFileSync(Q.R+'quran.html','utf8').match(/@font-face\{[^}]*\}/g).join('\n');
+ const b=await chromium.launch(),F=only.length?only:[...Array(720).keys()],N=3;await Promise.all([...Array(N).keys()].map(async k=>{const p=await b.newPage({viewport:{width:1080,height:1920}});await p.setContent(`<style>${css}body{margin:0;direction:rtl;overflow:hidden;background:transparent}</style><div id="z"></div><div style="opacity:0;font-family:KU">ا<b style="font-family:UI">ا</b><b style="font-family:AQ">ا</b></div>`);await p.evaluate(()=>document.fonts.ready);let last=null,lf;
+ for(let i=Math.floor(F.length*k/N);i<Math.floor(F.length*(k+1)/N);i++){const f=F[i],h=frame(f/24),o=path.join(D,String(f).padStart(4,'0')+'.png');if(h===last){fs.copyFileSync(lf,o);continue}await p.evaluate(h=>{document.getElementById('z').innerHTML=h},h);await p.screenshot({path:o,omitBackground:true});last=h;lf=o}}));await b.close()})().catch(e=>{console.error(e);process.exit(1)});

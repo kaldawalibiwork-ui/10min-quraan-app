@@ -3,9 +3,9 @@ name: Render video
 on:
   workflow_dispatch:
     inputs:
-      part: { description: "folder", required: true, default: part2, type: choice, options: [part2, day, paper, shatat] }
+      part: { description: "folder", required: true, default: part2, type: choice, options: [part2, day, paper, shatat, ihya] }
       step: { description: "render one frame out of", required: true, default: "1", type: choice, options: ["1", "12"] }
-      chunks: { description: "chunks (JSON list): 64 frames each in part2, 32 in the others", required: true, default: "[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17]" }
+      chunks: { description: "chunks (JSON list): 64 frames each in part2, 16 in ihya, 32 in the others", required: true, default: "[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17]" }
 permissions: { contents: read }
 jobs:
   draft:
@@ -15,7 +15,7 @@ jobs:
       - env: { GH_TOKEN: "${{ github.token }}", R: "${{ github.repository }}", T: "video-${{ inputs.part }}-${{ github.run_number }}" }
         run: gh release create "$T" -R "$R" --draft --title "$T" --notes "أجزاء تصيير الفيديو"
   screens:      # يسجل شاشات التطبيق الحقيقية مرة واحدة لكل الأجزاء
-    if: inputs.part != 'part2'
+    if: inputs.part != 'part2' && inputs.part != 'ihya'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults: { run: { working-directory: "quran-src/video/${{ inputs.part == 'shatat' && 'shatat' || 'app-clips' }}" } }
@@ -39,7 +39,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix: { n: "${{ fromJSON(inputs.chunks) }}" }
-    defaults: { run: { working-directory: "quran-src/video/${{ inputs.part == 'part2' && 'daily-time/part2' || inputs.part == 'shatat' && 'shatat' || 'app-clips' }}" } }
+    defaults: { run: { working-directory: "quran-src/video/${{ inputs.part == 'part2' && 'daily-time/part2' || inputs.part == 'shatat' && 'shatat' || inputs.part == 'ihya' && 'ihya' || 'app-clips' }}" } }
     env: { STEP: "${{ inputs.step }}", K: "${{ matrix.n }}", PART: "${{ inputs.part }}" }
     steps:
       - uses: actions/checkout@v4
@@ -50,11 +50,11 @@ jobs:
           pip install -q bpy==5.3.1 scipy==1.18.1 pillow==13.0.0 scikit-image
           sudo apt-get install -y -q libegl1 libgl1 libxi6 libxkbcommon0 libsm6 libxxf86vm1 libxfixes3 libxrender1 ffmpeg > /dev/null
           if [ "$PART" = part2 ]; then mkdir -p tex && python ../tex.py && python tex.py; fi
-      - if: inputs.part != 'part2'
+      - if: inputs.part != 'part2' && inputs.part != 'ihya'
         uses: actions/download-artifact@v4
         with: { name: screens, path: "quran-src/video/${{ inputs.part == 'shatat' && 'shatat' || 'app-clips' }}/${{ inputs.part == 'day' && 'scr' || 'tex' }}" }
       - run: |
-          case $PART in part2) F=film.py; N=64; T=1152;; day) F=day.py; N=32; T=780;; paper) F=paper.py; N=32; T=360;; shatat) F=man.py; N=32; T=1080; export ANIM=1;; esac
+          case $PART in part2) F=film.py; N=64; T=1152;; day) F=day.py; N=32; T=780;; paper) F=paper.py; N=32; T=360;; shatat) F=man.py; N=32; T=1080; export ANIM=1;; ihya) F=land.py; N=16; T=720;; esac
           E=$((K*N+N)); if [ $E -gt $T ]; then E=$T; fi
           OUT=f python $F 1080 8 $((K*N)):$E:$STEP | grep --line-buffered -E "^FR|Error"
       - run: |
