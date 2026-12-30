@@ -1,0 +1,40 @@
+# يصيّر مقطعا من quran-src/video/daily-time على أجهزة متوازية، ويضع الأجزاء في إصدار مسودة
+name: Render video
+on:
+  workflow_dispatch:
+    inputs:
+      part: { description: "folder", required: true, default: part2, type: choice, options: [part2] }
+      step: { description: "render one frame out of", required: true, default: "1", type: choice, options: ["1", "12"] }
+permissions: { contents: read }
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - env: { GH_TOKEN: "${{ github.token }}", R: "${{ github.repository }}", T: "video-${{ inputs.part }}-${{ github.run_number }}" }
+        run: gh release create "$T" -R "$R" --draft --title "$T" --notes "أجزاء تصيير الفيديو"
+  frames:
+    needs: draft
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix: { n: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17] }
+    defaults: { run: { working-directory: "quran-src/video/daily-time/${{ inputs.part }}" } }
+    env: { STEP: "${{ inputs.step }}", K: "${{ matrix.n }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: |
+          pip install -q bpy==5.3.1 scipy==1.18.1 pillow==13.0.0
+          sudo apt-get install -y -q libegl1 libgl1 libxi6 libxkbcommon0 libsm6 libxxf86vm1 libxfixes3 libxrender1 ffmpeg > /dev/null
+          mkdir -p tex && python ../tex.py && python tex.py
+      - run: python film.py 1080 8 $((K*64)):$((K*64+64)):$STEP | grep --line-buffered -E "^FR|Error"
+      - run: |
+          N=$(printf %02d $K); ls f/*.png | wc -l
+          ffmpeg -v error -framerate 24 -pattern_type glob -i 'f/*.png' -c:v libx264 -preset medium -crf 7 -pix_fmt yuv444p10le c$N.mkv
+      - env: { GH_TOKEN: "${{ github.token }}", R: "${{ github.repository }}", T: "video-${{ inputs.part }}-${{ github.run_number }}" }
+        run: gh release upload "$T" c$(printf %02d $K).mkv -R "$R"
