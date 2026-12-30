@@ -4,7 +4,8 @@ from scipy.signal import butter,sosfilt,sosfiltfilt,fftconvolve
 K=sys.argv[1]; R=48000; V={
 'beat':dict(D=26.4,bpm=100,vo=[('f1_4',.45),('c2_4',3.75),('c3_3',7.35),('d4_6',10.95),('f5_0',14.55),('f6_7',18.3),('c7_3',22.0)]),
 'day':dict(D=32.5,bpm=66,vo=[('a1_4',1.2),('a2_3',6.3),('a3_1',11.5),('a4_3',18.0),('a5_0',23.7),('a6_3',28.3)]),
-'paper':dict(D=30,bpm=92,vo=[('b1_3',1.0),('e3_4',6.5),('b3_4',12.9),('b4_3',18.7),('b5_6',24.3)])}[K]
+'paper':dict(D=30,bpm=92,vo=[('b1_3',1.0),('e3_4',6.5),('b3_4',12.9),('b4_3',18.7),('b5_6',24.3)]),
+'shatat':dict(D=45,bpm=60,vo=[('s1_0',1.1),('s2_4',4.5),('s3_7',10.7),('t4_3',16.3),('s5_3',20.4),('s6_7',26.3),('s7_2',32.9),('s8_0',41.0)])}[K]
 D,BPM=V['D'],V['bpm']; B=60/BPM; L=int(R*D); T=np.arange(L)/R; g=np.random.default_rng(5); hz=lambda m:440*2**((m-69)/12)
 f_=lambda x,f,k,o=2:sosfilt(butter(o,f,k,fs=R,output='sos'),x); ss=lambda a,b:(lambda u:u*u*(3-2*u))(np.clip((T-a)/(b-a),0,1))
 mu=np.zeros((L,2)); fx=np.zeros((L,2)); wet=np.zeros((L,2))
@@ -19,6 +20,10 @@ def oud(m,v=1,d=1.6):
     y=f_(y,3600,'low'); y*=np.minimum(1,np.arange(N)/R/.002)*np.exp(-np.arange(N)/R*1.1)*np.minimum(1,(N-np.arange(N))/R/.05); return y*v
 def mar(m,v=1,d=.9): t=np.arange(int(d*R))/R; return v*np.minimum(1,t/.002)*(np.sin(2*np.pi*hz(m)*t)*np.exp(-t*6)+.35*np.sin(2*np.pi*hz(m)*3.93*t)*np.exp(-t*17)+.12*np.sin(2*np.pi*hz(m)*9.2*t)*np.exp(-t*40))
 def felt(m,v=1,d=3.2): t=np.arange(int(d*R))/R; return v*np.minimum(1,t/.008)*sum(np.sin(2*np.pi*hz(m)*k*t*(1+.0003*k*k))*np.exp(-t*(1.0+.8*k))/k**1.7 for k in range(1,7))
+import os
+if os.environ.get('NOMUSIC'):
+    _m,_z=mar,None
+    mar=lambda m,v=1,d=.9: np.zeros(8)
 def dum(v=1): t=np.arange(int(.5*R))/R; return v*(np.sin(2*np.pi*(74*t+7*(1-np.exp(-t*30))))*np.exp(-t*9)+.25*f_(g.normal(0,1,len(t)),900,'low')*np.exp(-t*60))
 def tak(v=1): t=np.arange(int(.16*R))/R; return v*(f_(g.normal(0,1,len(t)),[1500,5200],'band')*np.exp(-t*48)+.4*np.sin(2*np.pi*410*t)*np.exp(-t*50))
 def shk(v=1): t=np.arange(int(.07*R))/R; return v*f_(g.normal(0,1,len(t)),6500,'high')*np.sin(np.pi*np.minimum(1,t/.07))**2
@@ -32,6 +37,7 @@ def whoosh(d,v=1,f0=400,f1=2600):
     n=int(d*R); x=g.normal(0,1,n); u=np.arange(n)/n; e=np.sin(np.pi*u**1.6)**2; a=f_(x,[f0*.6,f0*1.6],'band'); b=f_(x,[f1*.6,min(f1*1.5,15000)],'band'); return v*(a*(1-u)+b*u)*e
 def tick(v=1,f=1900): t=np.arange(int(.05*R))/R; return v*(np.sin(2*np.pi*f*t)*np.exp(-t*140)+.3*f_(g.normal(0,1,len(t)),3000,'high')*np.exp(-t*200))
 bell=lambda m,v=1:v*sum(np.sin(2*np.pi*hz(m)*r*(t:=np.arange(int(2.6*R))/R))*np.exp(-t*q)*a for r,q,a in ((1,2.2,1),(2.01,3.5,.4),(3.02,5,.2),(5.4,9,.08)))
+if os.environ.get('NOMUSIC'): bell=lambda m,v=1: np.zeros(8)
 if K=='beat':     # إيقاع دف وتصفيق وعود، نوتة على كل ضربة
     CH=[(38,57,62,65,69),(34,58,62,65,70),(41,57,60,65,72),(36,55,60,64,67)]
     end=IN=0; nb=int(D/B)
@@ -92,13 +98,32 @@ if K=='paper':    # ماريمبا وعود خفيف، وحفيف ورق مع ك
     for t0 in (S1+P['lift']-.55,P['tap2']): add(fx,t0,tick(.20,800))
     sea=f_(g.normal(0,1,L),[250,1400],'band')*(.55+.45*np.sin(2*np.pi*.17*T))*ss(S1+P['lift']+.3,S2)*(1-ss(S3-.9,S3-.2)); fx+=np.stack([sea,np.roll(sea,2200)],1)*.030
     MV,WET=.48,.25
+if K=='shatat':   # أصوات طبيعية فقط: ساعة، وتمرير، وحفيف، وليل هادئ. لا نغمة ولا موسيقى
+    def clk(v,f=1): t=np.arange(int(.09*R))/R; return v*(f_(g.normal(0,1,len(t)),[1500*f,5200*f],'band')*np.exp(-t*170)+.5*f_(g.normal(0,1,len(t)),[380,900],'band')*np.exp(-t*75))
+    t=.35; k=0
+    while t<14.55:        # الساعة تتسارع مع ركض العقارب
+        add(fx,t,clk(.55 if t<7.4 else .55+.25*min(1,(t-7.4)/5),1 if k%2 else .86),.38); k+=1
+        t+=1.0 if t<4 else .8 if t<7.4 else max(.075,.55-.075*(t-7.4))
+    add(fx,14.58,clk(1.5,.6),.4)
+    for i,t0 in enumerate((22.0,23.9,25.0,26.0,27.0,28.0,29.0,30.0,31.0,32.0,33.0,34.0,35.0,36.0,37.0,38.0,39.0,40.0,41.0,42.0,43.0,44.0)): add(fx,t0,clk(.24,1 if i%2 else .86),.38)
+    for t0 in (4.55,5.15,5.70,6.15,6.55,6.90,7.20,8.1,8.8,9.4,9.9,10.8,11.7,12.7,13.6): add(fx,t0,f_(whoosh(.20,.55,700,2600),6000,'low'),.5); add(fx,t0+.15,tick(.05,900))
+    for i in range(14): add(fx,7.5+.17*i,paperfx(.13,.28,900,5000),.2+.045*i)
+    sw_=f_(g.normal(0,1,L),[260,1500],'band')*(.5+.5*np.sin(2*np.pi*(.5*T+.05*T*T)))*ss(8.5,14)*(T<14.6); fx+=np.stack([sw_,np.roll(sw_,-1500)],1)*.045
+    add(fx,19.55,whoosh(.95,.75,350,2400),.45); [add(fx,19.8+.05*i,paperfx(.22,.3),.6-.05*i) for i in range(8)]; add(fx,23.05,tick(.30,850)); add(fx,23.35,whoosh(.45,.16,500,2200))
+    for t0 in (26.2,29.15): add(fx,t0,whoosh(.6,.16,500,2600),.35)
+    for t0 in (30.9,43.3): add(fx,t0,tick(.14,900))
+    nt=np.sin(2*np.pi*4350*T)*(np.maximum(0,np.sin(2*np.pi*27*T))**2)*(np.sin(2*np.pi*.95*T)>.1)*ss(20.5,23.5); nt=f_(nt,[3500,5500],'band'); fx+=np.stack([nt*.008,np.roll(nt,700)*.005],1)
+    air=f_(g.normal(0,1,L),700,'low')*(1-.85*ss(14.55,14.7)*(1-ss(19.3,19.8))); fx+=np.stack([air,np.roll(air,999)],1)*.004; MV,WET=0,.1; mu+=1e-9
+import os
+NM=os.environ.get('NOMUSIC')
+if NM or K=='shatat': MV=0
 n=int(2.2*R); ir=np.stack([f_(g.normal(0,1,n),4500,'low')*np.exp(-np.arange(n)/R/.55) for _ in (0,1)],1); ir/=np.sqrt((ir**2).sum(0))
 mu/=np.sqrt((mu**2).mean())/.09; mu=np.tanh(mu*1.1)/1.1; mu=mu+np.stack([fftconvolve(mu[:,c],ir[:,c])[:L] for c in (0,1)],1)*WET; fx=fx+np.stack([fftconvolve(fx[:,c],ir[:,c])[:L] for c in (0,1)],1)*.25
 vo=np.zeros(L); spans=[]
 for f,a in V['vo']:
-    y,_=librosa.load(f'voice/{f}.ogg',sr=R); k=600; y[:k]*=np.linspace(0,1,k); y[-1800:]*=np.linspace(1,0,1800); i=int(a*R); y=y[:L-i]; lv=np.sqrt(np.maximum(sosfiltfilt(butter(1,7,fs=R,output='sos'),y**2),1e-7)); y=y*np.clip((lv/np.percentile(lv,80))**-.4,.7,2.2); vo[i:i+len(y)]+=y*.13/np.sqrt((y[np.abs(y)>.02*np.abs(y).max()]**2).mean()); spans.append((f,a,round(a+len(y)/R,2)))
+    y,_=librosa.load(f'v/{f}.wav',sr=R); k=600; y[:k]*=np.linspace(0,1,k); y[-1800:]*=np.linspace(1,0,1800); i=int(a*R); y=y[:L-i]; lv=np.sqrt(np.maximum(sosfiltfilt(butter(1,7,fs=R,output='sos'),y**2),1e-7)); y=y*np.clip((lv/np.percentile(lv,80))**-.4,.7,2.2); vo[i:i+len(y)]+=y*.13/np.sqrt((y[np.abs(y)>.02*np.abs(y).max()]**2).mean()); spans.append((f,a,round(a+len(y)/R,2)))
 print(K,spans)
 v=f_(vo,65,'high'); v=v+f_(v,[110,260],'band')*.28+f_(v,[2600,5500],'band')*.10; m=int(1.0*R); r=f_(g.normal(0,1,m)*np.exp(-np.arange(m)/R/.22),[250,4500],'band'); r/=np.sqrt((r**2).sum()); v=v+fftconvolve(v,r)[:L]*.09
 e=np.sqrt(np.maximum(sosfiltfilt(butter(1,1.6,fs=R,output='sos'),v**2),0)); du=1-.62*np.clip(e/.07,0,1); M=(mu*MV+fx*(.9 if K!='day' else 1))*du[:,None]; mix=v[:,None]+M; mix*=(ss(0,.05)*(1-ss(D-.9,D-.02)))[:,None]
-s=e>.05; print('الصوت فوق الموسيقى dB',round(10*np.log10((v[s]**2).mean()/(M[s]**2).mean()),1))
-sf.write(f'{K}_mix.wav',mix/np.abs(mix).max()*.9,R); subprocess.run(f'ffmpeg -v error -y -i {K}_mix.wav -af loudnorm=I=-15:TP=-1.5:LRA=13 -ar 48000 -t {D} {K}.wav',shell=True,check=True)
+s=e>.05; NM or print('الصوت فوق الموسيقى dB',round(10*np.log10((v[s]**2).mean()/(M[s]**2).mean()),1))
+O=K+('_nm' if NM else ''); sf.write(f'{O}_mix.wav',mix/np.abs(mix).max()*.9,R); subprocess.run(f'ffmpeg -v error -y -i {O}_mix.wav -af loudnorm=I=-15:TP=-1.5:LRA=13 -ar 48000 -t {D} {O}.wav',shell=True,check=True)
