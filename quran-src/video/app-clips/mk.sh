@@ -1,0 +1,3 @@
+# mk.sh مجلد_الأجزاء الصوت معدل الخرج: ضم أجزاء day أو paper، بتوهج ناعم وضبط ألوان خفيف
+for c in $1/c*.mkv; do echo "file '$(realpath $c)'"; done > list_$3.txt
+ffmpeg -v error -y -f concat -safe 0 -r $3 -i list_$3.txt -i "$2" -filter_complex "[0:v]format=gbrp,split=2[a][b];[b]scale=540:-2,curves=all='0/0 0.7/0 1/0.8',gblur=sigma=8,scale=1080:1920:flags=bicubic[b1];[a][b1]blend=all_mode=screen:all_opacity=0.30,unsharp=5:5:0.3,vignette=PI/8,noise=alls=3:allf=t,fps=24,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[v]" -map "[v]" -map 1:a -c:v libx264 -preset medium -crf 19 -maxrate 12M -bufsize 24M -profile:v high -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -c:a aac -b:a 224k -shortest -movflags +faststart "$4"
