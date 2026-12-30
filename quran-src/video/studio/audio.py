@@ -25,20 +25,22 @@ def slide(d=1.2):
 for i,s in enumerate(sb['scenes']):
     X=s['sfx']
     if 'taps' in X:
-        q=.45
-        while q<3.6:add(M,a+q,clay(),.32*(1-.75*max(0,q-2.2)/1.4),g.uniform(.2,.8));q+=g.uniform(.05,.13)*(1+max(0,q-2)*1.4)
-    if 'slide' in X:add(M,a+3.0,slide(),.55,.62);add(M,a+4.2,clay(),.5);add(M,a+5.9,whoosh(.9,300,1500),.12);add(W,a+6.8,clay(),.6)
-    if i==1:
-        for q,h in ((.05,480),(1.75,420),(4.0,620),(4.15,680),(4.3,740),(4.45,800),(4.6,860)):add(W,a+q,pop_(h),.20,g.uniform(.35,.65))
-        add(M,a+1.6,whoosh(1.6,900,5200),.12);add(M,a+2.6,whoosh(3,700,3000),.06)
-    if i==2:
-        add(M,a+.05,whoosh(.9,300,1800),.22);add(W,a+.75,pop_(360),.22)
+        q=.1
+        while q<2.2:add(M,a+q,clay(),.32*(1-.7*max(0,q-1.2)),g.uniform(.2,.8));q+=g.uniform(.05,.13)*(1+max(0,q-1))
+    if 'slide' in X:add(M,a+1.0,slide(.9),.55,.62);add(M,a+1.75,clay(),.5);add(M,a+2.6,whoosh(.6,300,1700),.15);add(W,a+3.35,clay(),.6)
+    if 'pops' in X:
+        for q,h in ((.1,480),(.9,420),(2.15,620),(2.28,680),(2.41,740),(2.54,800),(2.67,860)):add(W,a+q,pop_(h),.20,g.uniform(.35,.65))
+        add(M,a+.5,whoosh(1.2,900,5200),.14);add(M,a+1.6,whoosh(1.8,700,3000),.07)
+    if 'spins' in X:
         for k,b in enumerate(s['beats']):
-            if k:add(M,a+b['at']-.02,whoosh(.55,500,2600),.15,.35+.3*(k%2))
-        add(W,a+3.5,pop_(500),.2);add(M,a+6.75,tick(1200),.10);add(M,a+9.35,whoosh(1.4,140,600),.22);add(W,a+11.9,pop_(640),.2)
+            add(M,a+b['at']-.12,whoosh(.6,400,2600),.22,.35+.3*(k%2))
+            for z in range(4):add(W,a+b['at']+(1.1 if k==3 else .2)+z*.05,clay(),.22,g.uniform(.2,.8))
+        for k in range(3):add(W,a+2.55+k*.14,pop_(480+90*k),.2,.4+.1*k)
+        for k in range(8):add(M,a+4.75+k*.1,tick(1100+70*k),.07)
+        add(M,a+7.3,tick(1300),.14);add(M,a+7.3,whoosh(.9,140,700),.2)
     if 'flips' in X:
-        for k in range(7):add(M,a+1.35+k*.55,whoosh(.4,400,1800),.10,.3+.07*k);add(W,a+1.95+k*.55,clay(),.5,.3+.07*k);add(W,a+2.35+k*.55,pop_(460+50*k),.17,.3+.07*k)
-    if 'paper' in X:add(M,a+.2,whoosh(1,600,3200),.22);add(W,a+1.05,pop_(420),.2);add(W,a+2.75,pop_(620),.13)
+        for k in range(7):add(M,a+.2+k*.25,whoosh(.3,400,1900),.10,.3+.07*k);add(W,a+.5+k*.25,clay(),.5,.3+.07*k);add(W,a+.7+k*.25,pop_(460+50*k),.17,.3+.07*k)
+    if 'app' in X:add(M,a+.0,whoosh(.9,300,2600),.28);add(W,a+.85,pop_(420),.22);add(W,a+2.3,pop_(620),.14);add(M,a+3.1,tick(1300),.18);add(W,a+3.2,pop_(760),.2);add(M,a+3.35,whoosh(.4,500,2200),.12)
     for v in s['vo']:
         y,r=sf.read(f"voice/{v['id']}.wav");y=resample_poly(y,R,r) if r!=R else y;y=f(y,75,'high');y/=np.sqrt((y[np.abs(y)>.02]**2).mean())/.13
         i0=int((a+v['at'])*R);assert a+v['at']+len(y)/R<=a+s['duration'],('التعليق أطول من المشهد',v['id']);assert not vo[i0:i0+len(y)].any(),'تداخل تعليقين'

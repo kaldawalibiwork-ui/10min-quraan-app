@@ -43,10 +43,10 @@ const P=2.12,DAYS=[[0,1],[1,0],[0,-1],[-1,0],[1,1],[-1,-1],[1,-1]];
 export const Tiles:React.FC<{t:number}>=({t})=>{const list=useMemo(()=>{const a:any[]=[];let n=0;for(let z=-5;z<=4;z++)for(let x=-4;x<=4;x++){a.push({x,z,o:OBJ[(n*5+(z+5)*2)%12],r:random('r'+n),q:random('q'+n)});n++}return a},[]);
 const calm=ss(2.4,4.2,t);
 return <>{list.map((b,i)=>{let x=b.x*P,z=b.z*P;const mid=b.z===0&&b.x>=0;if(mid)x+=P*ss(3.0+b.x*.05,4.2+b.x*.05,t)*1;// الصف الأوسط يفسح
-const hop=Math.abs(Math.sin(t*(3.2+b.r*2.4)+b.q*9))*.34*(1-calm)*ss(0,.5,t),dist=Math.hypot(x,z),g=ss(0,1,(t-10.6)*2.3-dist*.55+1);
+const gone=b.x===0&&b.z>1?1-ss(37.3,37.9,t):1;const hop=Math.abs(Math.sin(t*(3.2+b.r*2.4)+b.q*9))*.34*(1-calm)*ss(0,.5,t),dist=Math.hypot(x,z),g=ss(0,1,(t-10.6)*2.3-dist*.55+1);
 const d=DAYS.findIndex(q=>q[0]===(mid?b.x+1:b.x)&&q[1]===b.z),f0=d<0?99:32.4+d*.55,fl=ss(f0,f0+.55,t),lift=Math.sin(Math.PI*fl)*1.5,front=b.x===0&&b.z===1;const ob=front?1-ss(15.6,16.1,t):b.x===0&&(b.z===2||b.z===3)?1-ss(6.2,7,t)*(1-pop(31.6,32.3,t)):1;
 return <group key={i} position={[x,hop-.35+lift,z]} rotation-x={front?0:-Math.PI*fl}><M geo={box(2,.7,2,.16)} c={d>=0&&fl>.5?'#a9bf74':['#efe6cf','#e9dfc6','#f2ead6'][i%3]} g={1}/>
-{fl<.98&&ob>.01?<group position-y={.35} rotation-y={(b.r-.5)*1.1} scale={ob*1.08}><b.o g={g}/></group>:null}
+{fl<.98&&ob*gone>.01?<group position-y={.35} rotation-y={(b.r-.5)*1.1} scale={ob*gone*1.08}><b.o g={g}/></group>:null}
 {d>=0&&!front&&fl>.5?<group position-y={-.35} rotation-x={Math.PI}><Tree g={3*ss(f0+.35,f0+1.5,t)} t={t} k={.62+.1*(d%3)} seed={'d'+d} leaf={['#6f9140','#8a9a3f','#5f8a52','#7f9f4b'][d%4]} fruit={['#c8694a','#e3a83e','#b8432f'][d%3]}/></group>:null}
 {front&&fl>0?<group position-y={.35}><Tree g={3*ss(f0+.35,f0+1.5,t)} t={t} k={.66} seed="fr" fruit="#c8694a"/></group>:null}</group>})}
 {/* المكان الذي فرغ */}<group position={[0,-.35-.5*(1-ss(3.6,4.6,t)),0]}><M geo={box(2,.7,2,.16)} c="#a9bf74"/><M geo={cyl(.62,.72,.12,32)} c="#7a5136" position-y={.38}/></group>
@@ -60,3 +60,8 @@ export const Frame:React.FC<{m:THREE.Texture}>=({m})=><group><M geo={box(2.75,2.
 /* الضوء: شمس من ست نقاط متقاربة فتلين الظلال، وسماء من أربع جهات. n=1 ليل */
 export const Light:React.FC<{n:number,c:number[]}>=({n,c})=>{const sun=useMemo(()=>[...Array(5)].map((_,i)=>[Math.cos(i*2.4)*Math.sqrt(i/5)*2.2,Math.sin(i*2.4)*Math.sqrt(i/5)*2.2]),[]);const S=(p:number[],I:number,col:string,k:any)=><directionalLight key={k} position={[c[0]+p[0],p[1],c[2]+p[2]]} intensity={I} color={col} castShadow shadow-mapSize={[1024,1024]} shadow-camera-left={-13} shadow-camera-right={13} shadow-camera-top={13} shadow-camera-bottom={-13} shadow-camera-far={60} shadow-bias={-.0008} shadow-normalBias={.03} ref={(l:any)=>{if(l){l.target.position.set(c[0],0,c[2]);l.target.updateMatrixWorld()}}}/>;
 const col=new THREE.Color('#fff0d2').lerp(new THREE.Color('#7f9ad6'),n).getStyle();return <><hemisphereLight args={[new THREE.Color('#fffaf0').lerp(new THREE.Color('#33466f'),n),new THREE.Color('#d9c9a2').lerp(new THREE.Color('#161d33'),n),mix(1.25,.5,n)]}/>{sun.map((s,i)=>S([-9+s[0],15,8+s[1]],mix(.46,.09,n),col,i))}{[[14,16,-2],[1,17,-13],[-3,18,15]].map((p,i)=>S(p,mix(.24,.05,n),'#ffffff','k'+i))}</>};
+
+/* حركة في الهواء: أوراق تدور حول الشجرة، ودفعات صلصال تتطاير من الهاتف عند كل ميزة */
+const LC=['#8db057','#6f9140','#e3a83e','#c8694a','#4d86a8'];
+export const Swirl:React.FC<{t:number,o:number}>=({t,o})=><>{o>.01?[...Array(34)].map((_,i)=>{const r=random('w'+i),s=1.1+r*.9,h=i*2.4+t*s,R=2.6+3.6*random('r'+i),y=.6+((random('y'+i)*7+t*(.5+r*.7))%7);return <M key={i} geo={sph(.15)} c={LC[i%5]} position={[Math.cos(h)*R,y,2.3-Math.abs(Math.sin(h))*R*.8]} rotation={[t*2+i,t*1.6*s,i]} scale={[o*(.7+r*.6),o*.22,o*.5]}/>}):null}</>;
+export const Burst:React.FC<{l:number,p:number[],n?:number,id:string}>=({l,p,n=26,id})=><>{l>0&&l<1.3?[...Array(n)].map((_,i)=>{const h=random(id+i)*6.283,v=2.6+3.4*random(id+'v'+i),s=(1-ss(.75,1.3,l))*(.6+.9*random(id+'s'+i));return <M key={i} geo={i%3?sph(.13):box(.24,.24,.24,.05)} c={LC[i%5]} position={[p[0]+Math.cos(h)*(1.1+v*l*.8),p[1]+Math.sin(h)*(1.6+v*l*.6)+1.6*l-3.4*l*l,p[2]-.7-.8*l*random(id+'z'+i)]} rotation={[l*7+i,l*5,i]} scale={s}/>}):null}</>;
