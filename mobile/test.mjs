@@ -15,10 +15,10 @@ await new Promise((r) => srv.once('listening', r));
 const URL0 = `http://localhost:${srv.address().port}/`;
 const b = await chromium.launch(), done = [];
 
-const mock = ({ saved, deny }) => {
+const mock = ({ saved, deny, os }) => {
   const cb = {}, log = [], st = { pending: [], pref: saved || null };
   window.__n = { log, st, cb };
-  window.Capacitor = { isNativePlatform: () => true, addListener: (p, e, f) => { cb[p + '.' + e] = f; }, nativePromise: async (p, m, o) => {
+  window.Capacitor = { isNativePlatform: () => true, getPlatform: () => os || 'android', addListener: (p, e, f) => { cb[p + '.' + e] = f; }, nativePromise: async (p, m, o) => {
     log.push([p, m, o]);
     if (p === 'Preferences') { if (m === 'get') return { value: st.pref }; st.pref = o.value; return; }
     if (p === 'LocalNotifications') {
@@ -43,11 +43,27 @@ const base = (o = {}) => ({ done: {}, cards: {}, notes: {}, acts: {}, mins: {}, 
 const fine = (p, n) => { assert.deepEqual(p.errs, [], n); done.push(n); };
 const wide = (p) => p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 
+/* حواف الشاشة: لا زر تحت خط النظام، والشريط صغير، وآخر النص يظهر كاملا فوق الشريط */
+const edge = async (os, room) => {
+  const p = await open({ seed: base(), os });
+  await p.evaluate(() => { for (const [k, v] of [['top', 40], ['bottom', 34]]) document.documentElement.style.setProperty('--safe-area-inset-' + k, v + 'px'); });
+  for (const t of ['today', 'map', 'read', 'rev', 'me']) {
+    await p.locator(`nav [data-tab=${t}]`).click(); await p.evaluate(() => scrollTo(0, 0));
+    const top = await p.evaluate(() => Math.min(...[...document.querySelectorAll('#app button,#app h1,#app h2,#app p')].filter((e) => e.offsetParent && e.getBoundingClientRect().height).map((e) => e.getBoundingClientRect().top)));
+    assert.ok(top >= 40, `${t}: ${top}`);
+    const r = await p.evaluate(() => { scrollTo(0, 1e6); const B = (s) => [...document.querySelectorAll(s)].filter((e) => e.checkVisibility() && e.getBoundingClientRect().height).map((e) => e.getBoundingClientRect().bottom), n = document.querySelector('nav').getBoundingClientRect(); return { btn: innerHeight - Math.max(...B('nav button')), last: n.top - Math.max(...B('.shell main :is(button,p,h2,h3,a,span)')), h: n.height }; });
+    assert.ok(r.btn >= room && r.last >= 8 && r.h <= room + 60, `${os} ${t}: ${JSON.stringify(r)}`);
+  }
+  await p.locator('nav [data-tab=today]').click(); await p.locator('.hero [data-open]').first().click();
+  assert.ok(await p.evaluate((room) => document.querySelector('.les .top button').getBoundingClientRect().top >= 40 && document.querySelector('.foot [data-next]').getBoundingClientRect().bottom <= innerHeight - room, room));
+  fine(p, 'حواف الشاشة ' + os);
+};
+
 const tests = {
   /* أول لمسة يلغيها الآيفون: ينفذ الزر مرة واحدة، ولا ينفذ مع السحب ولا مع لمسة ثانية */
   async cancelled() {
     const go = async (seq) => {
-      const p = await open({ seed: base() });
+      const p = await open({ seed: base(), os: 'ios' });
       const n = await p.evaluate(async (seq) => {
         const b = document.querySelector('nav [data-tab=map]'), r = b.getBoundingClientRect(); let n = 0;
         document.addEventListener('click', () => n++, true);
@@ -120,18 +136,24 @@ const tests = {
     const p = await open({ seed: base() }); await p.locator('.hero [data-open]').first().click(); await p.locator('[data-play]').click();
     await p.waitForFunction(() => /تحتاج التلاوة إلى الإنترنت/.test(document.querySelector('.les').textContent)); fine(p, 'رسالة الصوت بلا إنترنت');
   },
-  async edges() {
-    const p = await open({ seed: base() });
-    await p.evaluate(() => { for (const [k, v] of [['top', 40], ['bottom', 34]]) document.documentElement.style.setProperty('--safe-area-inset-' + k, v + 'px'); });
-    for (const t of ['today', 'map', 'read', 'rev', 'me']) {
-      await p.locator(`nav [data-tab=${t}]`).click(); await p.evaluate(() => scrollTo(0, 0));
-      const top = await p.evaluate(() => Math.min(...[...document.querySelectorAll('#app button,#app h1,#app h2,#app p')].filter((e) => e.offsetParent && e.getBoundingClientRect().height).map((e) => e.getBoundingClientRect().top)));
-      assert.ok(top >= 40, `${t}: ${top}`); assert.ok(await p.evaluate(() => Math.max(...[...document.querySelectorAll('nav button')].map((e) => e.getBoundingClientRect().bottom)) <= innerHeight - 34), t);
+  /* ما يعرضه المقطع الدعائي موجود ويعمل: القصة واللوحة والخط والسطوع والقراءة الليلية وخمس الدقائق */
+  async feats() {
+    const p = await open({ seed: base() }), css = (f) => p.evaluate(f), sheet = () => p.locator('.hero [data-panel]').first().click(), shut = () => p.locator('#dlg [data-close]').first().click();
+    const size = async () => { await p.locator('.hero [data-open]').first().click(); const n = await css(() => Math.max(...[...document.querySelectorAll('.les .q, .les .ay, .les [class*=ay]')].map((e) => parseFloat(getComputedStyle(e).fontSize)))); await p.locator('[data-exit]').first().click(); if (await p.locator('#dlg[open]').count()) await p.locator('#dlg [data-close]').first().click(); return n; };
+    const a = await size(); await sheet(); const v = await p.locator('#fs2 option').evaluateAll((o) => o.map((x) => x.value)); await p.locator('#fs2').selectOption(v.at(-1)); await shut();
+    const z = await size(); assert.ok(a > 10 && z > a * 1.2, `الخط ${a} ثم ${z}`);
+    await sheet(); await p.locator('#dimr').fill('40'); assert.equal(await css(() => getComputedStyle(document.getElementById('dim')).opacity), '0.4');
+    await p.locator('#dlg [data-mode-set=night]').click(); assert.equal(await css(() => getComputedStyle(document.body).backgroundColor), 'rgb(23, 17, 11)');
+    await p.locator('#dlg [data-min="5"]').click(); await shut(); assert.equal(await css(() => __app.S.min), 5);
+    await p.locator('.hero [data-open]').first().click(); let story = 0, pic = 0;
+    for (let i = 0; i < 60 && !(await p.locator('.foot [data-exit]').count()); i++) {
+      const r = await css(() => { const t = document.querySelector('.stg').innerText, h = document.querySelector('.stg .ph'); return [/القصة/.test(t) && t.length > 200, !!h && /quran-pics/.test(getComputedStyle(h).backgroundImage) && h.offsetHeight > 60]; });
+      story += r[0]; pic += r[1]; await p.locator('.foot [data-next]').click();
     }
-    await p.locator('nav [data-tab=today]').click(); await p.locator('.hero [data-open]').first().click();
-    assert.ok(await p.evaluate(() => document.querySelector('.les .top button').getBoundingClientRect().top >= 40 && document.querySelector('.foot [data-next]').getBoundingClientRect().bottom <= innerHeight - 34));
-    fine(p, 'حواف الشاشة');
+    assert.ok(story >= 1 && pic >= 3, `قصة ${story} ولوحات ${pic}`); assert.ok(await css(() => Object.keys(__app.S.done).length) >= 1);
+    fine(p, `مزايا المقطع: قصة، و${pic} لوحات، وخط ${a} إلى ${z}، وسطوع، وليل، وخمس دقائق`);
   },
+  async edges() { await edge('android', 34); await edge('ios', 19); },
   async pics() {
     const p = await open({ seed: base() });
     const r = await p.evaluate(async () => {
@@ -156,6 +178,7 @@ const all = (fs, w, h, mode, from, to) => async () => {
       $('nav [data-tab=map]').click(); const o = $(`#app [data-open="${i}"]`) || $('#app [data-open]'); const x = document.createElement('button'); x.dataset.open = i; x.dataset.at = 1; o.closest('#app').append(x); x.click();
       for (let k = 0; k < 90; k++) {
         const W = document.documentElement.scrollWidth - innerWidth; if (W > 1) bad.push([i, k, W]); cards++;
+        const ft = $('.foot'), sg = $('.stg'); if (ft && sg && parseFloat(getComputedStyle(sg).paddingBottom) < ft.offsetHeight + 8) bad.push([i, k, 'الشريط يغطي النص', ft.offsetHeight]);
         if (/undefined|NaN|\[object/.test($('#app').innerText)) bad.push([i, k, 'نص']);
         const f = $('.foot [data-exit]'); if (f) { f.click(); $('#dlg').open && $('#dlg').close(); break; }
         const e = $('.stg .opt button:not([disabled])'), a = $('.foot [data-nx]'), m = $('.bank:not(.slot) button');
@@ -169,7 +192,9 @@ const all = (fs, w, h, mode, from, to) => async () => {
 };
 for (const [i, [fs, w, h, m]] of [[1, 390, 844, 'day'], [1.45, 320, 568, 'dark'], [1.2, 820, 1180, 'night']].entries()) for (let k = 0; k < N; k += 28) tests[`all${i}-${k}`] = all(fs, w, h, m, k, Math.min(N, k + 28));
 
-const res = await Promise.allSettled(Object.entries(tests).map(async ([k, f]) => { try { await f(); } catch (e) { throw new Error(k + ': ' + (e.message || e)); } }));
+/* node test.mjs feats edges: فحوص مختارة. وبلا اسم: الكل */
+const pick = process.argv.slice(2), run = Object.entries(tests).filter(([k]) => !pick.length || pick.some((x) => k.startsWith(x)));
+const res = await Promise.allSettled(run.map(async ([k, f]) => { try { await f(); } catch (e) { throw new Error(k + ': ' + (e.message || e)); } }));
 await b.close(); srv.close();
 process.stdout.write(done.map((d) => '  سليم  ' + d).join('\n') + '\n');
 const f = res.filter((r) => r.status === 'rejected'); f.forEach((r) => process.stdout.write('  خطأ  ' + r.reason.message.slice(0, 900) + '\n'));

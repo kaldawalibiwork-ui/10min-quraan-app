@@ -1,0 +1,4 @@
+import {bundle} from '@remotion/bundler';import {renderStill,selectComposition} from '@remotion/renderer';import path from 'path';
+const o={browserExecutable:'/opt/pw-browsers/chromium_headless_shell',chromiumOptions:{gl:'swangle'},timeoutInMilliseconds:120000,onBrowserLog:l=>l.type==='error'&&console.log(l.text.slice(0,300))};
+const serveUrl=await bundle({entryPoint:path.resolve('src/index.tsx'),publicDir:path.resolve('public')});const c=await selectComposition({serveUrl,id:'video',...o});
+for(const t of process.argv.slice(2)){const a=Date.now();await renderStill({composition:c,serveUrl,frame:Math.round(t*30),output:`st/${String(t).padStart(5,'0')}.jpg`,imageFormat:'jpeg',...o});console.log(t,Date.now()-a)}

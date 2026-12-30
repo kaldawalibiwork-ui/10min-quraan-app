@@ -1,0 +1,3 @@
+set -e; mkdir -p out; ffmpeg -v error -y -f concat -safe 0 -i parts/list.txt -c copy parts/all.mp4
+ffmpeg -v error -y -i parts/all.mp4 -i parts/audio.wav -filter_complex "[0:v]unsharp=5:5:0.35,noise=alls=1:allf=t,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[v]" -map "[v]" -map 1:a -r 30 -c:v libx264 -preset medium -crf 18 -maxrate 14M -bufsize 28M -profile:v high -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -c:a aac -b:a 256k -shortest -movflags +faststart out/ad-1080p.mp4
+ffmpeg -v error -y -i out/ad-1080p.mp4 -vf scale=720:-2 -c:v libx264 -preset medium -crf 23 -maxrate 1700k -bufsize 3400k -c:a copy -movflags +faststart out/ad-whatsapp.mp4

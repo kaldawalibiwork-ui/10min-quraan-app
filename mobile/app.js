@@ -68,6 +68,7 @@ function goBack(){
 const sb=document.createElement('div');sb.id='sbar';document.body.append(sb);let sbS='';
 const scr=matchMedia('(prefers-color-scheme:dark)');
 /* محرك أندرويد قبل 140 لا يصل إلى حواف الشاشة، فيبقى الشريطان بلون التطبيق الداكن وأيقوناتهما فاتحة */
+document.documentElement.classList.toggle('ios',Cap?.getPlatform?.()==='ios');
 const droid=Cap?.getPlatform?.()==='android',framed=droid&&+(/Chrome\/(\d+)/.exec(navigator.userAgent)?.[1]||0)<140;
 function bars(){if(framed){if(!sbS){sbS='DARK';quietly(call('SystemBars','setStyle',{style:'DARK'}))}return}
   const dark=mode()==='dark'||mode()==='night'||mode()==='auto'&&scr.matches,h=app.querySelector('.hero,.stage'),over=h&&!app.querySelector('.les>.top')&&h.getBoundingClientRect().bottom>60;
