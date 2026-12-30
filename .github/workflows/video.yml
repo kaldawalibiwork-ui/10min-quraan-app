@@ -23,7 +23,7 @@ jobs:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
       - run: |
-          npm i --no-save --prefix "$RUNNER_TEMP/pw" playwright@1.56.1 > /dev/null
+          npm i --no-save --prefix "$RUNNER_TEMP/pw" playwright@1.66.1 > /dev/null
           "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium > /dev/null
           export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
           if [ "$PART" = day ]; then node rec.js day_tl.js scr; ls scr | wc -l; else node pics.js tex; ls tex | wc -l; fi
