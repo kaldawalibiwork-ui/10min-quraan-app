@@ -79,7 +79,7 @@ def setup(t,f):
         k=(t-s)/.26; 
         if -.6<k<1.6: q=sx(k,0,1); r=-.30+.75*q if k<=1 else .45-.75*sx(k,1,1.6); l=.004 if k>1 else 0
     if 22.4<t<23.8: k=sx(t,22.4,22.95); z=sx(t,23.3,23.7); r=1.42*k*(1-z); l=.006*(1-math.sin(math.pi*np.clip((t-23.0)/.3,0,1)))*k*(1-z)
-    o_=sx(t,19.5,20.6); TH[0].rotation_euler=(-l*18*(1-o_*.5),r-.72*o_,0); TH[1].rotation_euler=(0,.04*math.sin(t)+.72*o_,0)
+    o_=1.0 if 21.7<=t<26 else 0.0; TH[0].rotation_euler=(-l*18*(1-o_*.5),r-.72*o_,0); TH[1].rotation_euler=(0,.04*math.sin(t)+.72*o_,0)
     mood(sx(t,19.6,21.2)*.55+sx(t,23.5,24.6)*.45); b=(1-sx(t,14.55,14.75)*.0)
     clock(float(np.interp(t,[k[0] for k in CLK],[k[1] for k in CLK])) if not 7.4<t<14.5 else float(PchipInterpolator([k[0] for k in CLK[:5]],[k[1] for k in CLK[:5]])(t)))
     cards(t); phones(t); fn=f'tex/scr/{f:04d}.jpg'

@@ -88,7 +88,7 @@ for k,cv_,mw in (('flat',-.003,.026),('smile',.020,.040)):
 EY=[]
 for s in (-1,1):
     e=empty('ey',HE); e.location=(s*.0455,-.0915,.1335); e.scale=(1.2,)*3; bpy.ops.mesh.primitive_uv_sphere_add(radius=.0215,segments=40,ring_count=24); o=bpy.context.object; o.data.materials.append(eyeW); o.parent=e; [setattr(p,'use_smooth',True) for p in o.data.polygons]
-    ir=empty('ir',e); i1=lathe('ir1',[(0,.0004),(.0045,.0004),(.0100,-.0012),(.0108,-.0032)],iris,ir,32); i1.rotation_euler=(math.pi/2,0,0); i1.location=(0,-.0216,0); gl=lathe('gl',[(0,0),(.0022,0)],mat('gl',(1,1,1,1),0,.2,(1,1,1,1),1.5),ir,16); gl.rotation_euler=(math.pi/2,0,0); gl.location=(-.0035,-.0231,.004)
+    ir=empty('ir',e); i1=lathe('ir1',[(0,.0004),(.0045,.0004),(.0100,-.0012),(.0108,-.0032)],iris,ir,32); i1.rotation_euler=(math.pi/2,0,0); i1.location=(0,-.0216,0); gl=lathe('gl',[(0,0),(.0022,0)],mat('gl',(1,1,1,1),0,.2,(1,1,1,1),1.5),ir,16); gl.rotation_euler=(math.pi/2,0,0); gl.location=(-.0035,-.0223,.004)
     def lid(n,a0,a1):
         v=[];f=[];U,W_=20,8
         for i in range(U+1):
