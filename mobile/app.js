@@ -88,4 +88,12 @@ if(nat){
   /* شاشة البداية تنتظر استعادة التقدم وحدها، لا جدولة التذكير */
   restore().finally(()=>quietly(call('SplashScreen','hide'))).then(()=>planRem());
 }
+/* الآيفون يلغي أحيانًا أول لمسة بعد الفتح، فتصل إلى الزر ثم تُلغى ولا يستجيب (قيس على المحاكي: ٢ من ١٧ بعد التثبيت).
+   فإن أُلغيت أول لمسة وحدها، والإصبع لم يتحرك والصفحة لم تنزلق، نفذنا الزر مرة واحدة */
+if(nat&&!droid)addEventListener('pointerdown',d=>{
+  const b=d.target.closest?.('button'),y=scrollY,off=new AbortController(),on=(e,f)=>addEventListener(e,f,{capture:true,passive:true,signal:off.signal}),stopIt=()=>off.abort();
+  if(!b||d.pointerType!=='touch')return;
+  on('pointermove',m=>{if(Math.hypot(m.clientX-d.clientX,m.clientY-d.clientY)>8)stopIt()});on('scroll',stopIt);on('click',stopIt);on('pointerdown',stopIt);
+  on('pointercancel',()=>setTimeout(()=>{if(!off.signal.aborted&&!document.hidden&&scrollY===y&&b.isConnected&&!b.disabled){stopIt();b.click()}},300));
+},{capture:true,passive:true,once:true});
 window.__app={get S(){return S},remList,goBack,panel,nat};

@@ -44,6 +44,22 @@ const fine = (p, n) => { assert.deepEqual(p.errs, [], n); done.push(n); };
 const wide = (p) => p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 
 const tests = {
+  /* أول لمسة يلغيها الآيفون: ينفذ الزر مرة واحدة، ولا ينفذ مع السحب ولا مع لمسة ثانية */
+  async cancelled() {
+    const go = async (seq) => {
+      const p = await open({ seed: base() });
+      const n = await p.evaluate(async (seq) => {
+        const b = document.querySelector('nav [data-tab=map]'), r = b.getBoundingClientRect(); let n = 0;
+        document.addEventListener('click', () => n++, true);
+        for (const [e, dx] of seq) (document.querySelector('nav [data-tab=map]')).dispatchEvent(new PointerEvent(e, { bubbles: true, pointerType: 'touch', clientX: r.x + 9 + dx, clientY: r.y + 9 }));
+        await new Promise((r) => setTimeout(r, 500)); return n;
+      }, seq);
+      assert.deepEqual(p.errs, []); await p.context().close(); return n;
+    };
+    const D = ['pointerdown', 0], C = ['pointercancel', 0];
+    assert.equal(await go([D, C]), 1); assert.equal(await go([D, ['pointermove', 30], C]), 0); assert.equal(await go([D, ['click', 0], C]), 1);
+    assert.equal(await go([D, ['pointerup', 0], ['click', 0], D, C]), 1); done.push('أول لمسة ملغاة في الآيفون');
+  },
   async first() {
     const p = await open({}, { reducedMotion: 'no-preference' });
     await p.locator('.hero [data-hello]').click(); await p.locator('.hero [data-open]').first().click(); await p.waitForSelector('.les');

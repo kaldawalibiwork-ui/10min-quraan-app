@@ -34,7 +34,7 @@ jobs:
           t=t[:i]+'''
               func testDiag() {
                   continueAfterFailure = true
-                  for i in 0..<3 {
+                  for i in 0..<1 {
                       app.launch()
                       let hello = button("ابدأ أول درس"), set = button("الإعدادات")
                       for _ in 0..<60 where !hello.exists && !set.exists { sleep(1) }
@@ -59,7 +59,7 @@ jobs:
           ruby ios-tests/add_target.rb
           D=$(xcrun simctl list devices available | grep -E '${{ matrix.pick }}' | tail -1 | grep -oE '[0-9A-F-]{36}')
           xcodebuild build-for-testing -project ios/App/App.xcodeproj -scheme Check -destination "id=$D" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO | tail -5
-          for i in 1 2 3 4 5; do
+          for i in 1 2 3 4 5 6 7 8 9; do
             xcrun simctl bootstatus "$D" -b > /dev/null
             xcrun simctl spawn "$D" defaults delete app.ashrdaqaiq.quran || true
             xcrun simctl uninstall "$D" app.ashrdaqaiq.quran || true
