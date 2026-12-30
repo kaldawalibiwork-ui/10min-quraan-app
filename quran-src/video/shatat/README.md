@@ -10,3 +10,4 @@
 - `anim.py`: التحريك كله. `ANIM=1 OUT=f python man.py 1080 8 0:1080:1`. على GitHub: `video.yml` والجزء `shatat`، من 0 إلى 33.
 - `words.js w`: النص المكتوب إطارات شفافة، متزامنا مع التعليق. الصوت: `app-clips/snd.py shatat`، ساعة وتمرير وحفيف بلا موسيقى.
 - `NOMUSIC=1 python snd.py beat|day|paper`: نسخ المقاطع السابقة بلا موسيقى.
+- `sit.py`: `SIM=1 python man.py` يحاكي انسدال الثوب على الساقين المتربعتين، والناتج `skirt.npz`.

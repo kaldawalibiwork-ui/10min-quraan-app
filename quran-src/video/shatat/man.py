@@ -32,22 +32,33 @@ def check(m):            # نقشة الشماغ: مربعات حمراء وبي
     a=ma('LESS_THAN',fu,.56); b=ma('LESS_THAN',fv,.56); sq=ma('MULTIPLY',a,b); br=ma('MULTIPLY',ma('LESS_THAN',ma('FRACT',ma('ADD',u,v)),.30),ma('SUBTRACT',1.0,ma('MULTIPLY',ma('SUBTRACT',1.0,a),ma('SUBTRACT',1.0,b)))); k=ma('MAXIMUM',sq,br)
     mx=N.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.inputs[6].default_value=lin('#f1ece4'); mx.inputs[7].default_value=lin('#b5222b'); L.new(k,mx.inputs[0]); L.new(mx.outputs[2],N['Principled BSDF'].inputs['Base Color'])
 shm=mat('shemagh',(1,1,1,1),0,.85); check(shm)
-# ——— الجسم: ثوب يغطي الركبتين
-Z0=.0
-def body(P):
-    x,y,z=P[...,0],P[...,1],P[...,2]; Q=P.copy(); Q[...,0]=np.abs(x)
-    leg=su(.05,cap(Q,(.10,.02,.12),(.40,-.20,.105),.125,.098),cap(Q,(.40,-.20,.105),(.10,-.36,.075),.092,.062)); lap=su(.05,ell(P,(0,-.17,.095),(.34,.21,.085)),ell(P,(0,-.36,.055),(.30,.115,.065)))
-    tor=su(.07,cap(P,(0,.06,.18),(0,.045,.44),.165,.145),ell(P,(0,.035,.555),(.195,.105,.105)),ell(P,(0,-.03,.28),(.150,.135,.14)))
-    arm=su(.03,cap(Q,(.175,.03,.572),(.262,-.10,.325),.066,.056),cap(Q,(.262,-.10,.325),(.112,-.385,.345),.055,.047))
-    b=su(.07,su(.06,leg,lap),tor); b=su(.035,b,arm); neck=cap(P,(0,.03,.60),(0,.0,.685),.075,.068); b=su(.03,b,neck)
-    # ثنيات القماش
-    ax=np.abs(x); an=np.arctan2(y+.02,ax-.05); rk=np.hypot(ax-.05,y+.02)
-    g=lambda u,p=3:(1-np.abs(np.sin(u)))**p                                               # ثنية حادة القمة
-    f=-.017*g(8.5*an+1.6*np.sin(7*ax)+.4,2.2)*np.exp(-((z-.17)/.11)**2)*np.clip((rk-.08)*7,0,1)*(y<.05)
-    f=f-.011*g(24*z+9*ax+14*y,2.5)*np.exp(-((ax-.262)/.07)**2-((z-.35)/.085)**2)-.010*g(15*z-11*ax+.6,2.5)*np.exp(-((z-.27)/.09)**2-(x/.19)**2)-.007*g(13*ax+6*z,3)*np.exp(-((z-.45)/.12)**2)-.007*g(30*(y*.8+ax*.6)+4*z,2.5)*np.exp(-((ax-.17)/.08)**2-((y+.28)/.10)**2)*(z>.26)
+# ——— الجسم: ساقان متربعتان، وجذع مائل قليلا إلى الأمام، وذيل ثوب ينسدل بمحاكاة قماش (sit.py)
+def legs(P,g=0):             # السروال الأبيض: الفخذان إلى الجانبين، والساق اليمنى أمام اليسرى
+    Q=P.copy(); Q[...,0]=np.abs(P[...,0])
+    th=su(.05,cap(Q,(.085,.07,.105),(.350,-.150,.092),.098,.068),ell(P,(0,.09,.10),(.175,.125,.10)))
+    r_=cap(P,(.352,-.158,.080),(-.075,-.292,.052),.060,.040); l_=cap(P,(-.352,-.158,.080),(.085,-.225,.050),.060,.042)
+    return su(.025,th,su(.012,r_,l_))-g
+def feet(P):
+    def foot(s,ax,ay,az,tx,ty,tz):      # كاحل ثم مشط ثم أصابع
+        A_,B_=A((ax,ay,az)),A((tx,ty,tz)); d=B_-A_; n=A((0,0,1.)); w_=np.cross(d/np.linalg.norm(d),n)
+        f=su(.022,ell(P,A_-.10*d,(.036,.031,.031)),cap(P,A_,A_+.62*d,.027,.026),cap(P,A_+.62*d+w_*.012,A_+.66*d-w_*.012,.022,.020))
+        t=[cap(P,A_+.66*d+w_*(o),A_+(e)*d+w_*(o*1.12),.0112*q,.0100*q) for o,e,q in ((.027,.99,1.25),(.011,1.0,.92),(-.003,.97,.86),(-.016,.92,.82),(-.027,.86,.78))]
+        return su(.007,f,*t)
+    return np.minimum(foot(1,-.105,-.300,.047,-.262,-.292,.034),foot(-1,.115,-.236,.044,.262,-.268,.034))
+def torso(P,arms=1):
+    x,y,z=P[...,0],P[...,1],P[...,2]; Q=P.copy(); Q[...,0]=np.abs(x); ax=np.abs(x)
+    tor=su(.07,cap(P,(0,.095,.15),(0,.045,.44),.155,.145),ell(P,(0,.035,.555),(.195,.105,.105)),ell(P,(0,-.005,.27),(.145,.130,.12)))
+    arm=su(.03,cap(Q,(.175,.03,.572),(.255,-.065,.295),.066,.056),cap(Q,(.255,-.065,.295),(.110,-.372,.351),.055,.047))
+    b=su(.035,tor,arm); neck=cap(P,(0,.03,.60),(0,.0,.685),.075,.068); b=su(.03,b,neck)
+    g=lambda u,p=3:(1-np.abs(np.sin(u)))**p
+    f=-.011*g(24*z+9*ax+14*y,2.5)*np.exp(-((ax-.262)/.07)**2-((z-.35)/.085)**2)-.009*g(19*z-9*ax+.6,2.5)*np.exp(-((z-.27)/.09)**2-(x/.19)**2)-.007*g(13*ax+6*z,3)*np.exp(-((z-.45)/.12)**2)-.007*g(30*(y*.8+ax*.6)+4*z,2.5)*np.exp(-((ax-.17)/.08)**2-((y+.28)/.10)**2)*(z>.26)
     pl=np.maximum(np.abs(x)-.0165,-(z-.36)); b=b+1.55*f-.0035*np.clip(1-np.maximum(pl,0)/.003,0,1)*(y<0)
-    b=np.maximum(b,-(ln(Q-A((.106,-.397,.3455)))-.036)); return np.maximum(b,-z+.004)
-MAN=empty('man'); mesh('thobe',body,(-.60,-.56,-.02),(.60,.30,.74),.0050,white,MAN,smooth=.6)
+    e_=A((.118,-.345,.340)); d_=e_-A((.255,-.065,.295)); d_=d_/np.linalg.norm(d_); b=np.maximum(b,np.where((y<-.2)&(ax>.05),(Q-e_)@d_,-1)); b=np.maximum(b,-cap(Q,e_-.035*d_,e_+.05*d_,.034,.036)); return np.maximum(b,-z+.03)
+MAN=empty('man'); mesh('thobe',torso,(-.40,-.50,-.02),(.40,.32,.74),.0050,white,MAN,smooth=.6)
+mesh('legs',legs,(-.50,-.42,-.02),(.50,.32,.24),.0050,white,MAN,smooth=.6); mesh('feet',feet,(-.32,-.36,-.02),(.32,-.16,.12),.0026,skin,MAN)
+SKT=None
+if os.path.exists(os.environ.get('SK',HD+'/skirt.npz')) and not os.environ.get('SIM'):
+    z_=np.load(os.environ.get('SK',HD+'/skirt.npz')); me=bpy.data.meshes.new('skt'); me.from_pydata((z_['v'].astype(float)/20000).tolist(),[],z_['f'].tolist()); me.polygons.foreach_set('use_smooth',np.ones(len(z_['f']),bool)); me.update(); SKT=obj('skt',me,white,MAN); m_=SKT.modifiers.new('s','SOLIDIFY'); m_.thickness=.0035; m_.offset=1; m_=SKT.modifiers.new('u','SUBSURF'); m_.levels=m_.render_levels=1
 col=torus('col',.066,.010,white,MAN,64); col.rotation_euler=(math.pi/2-.10,0,0); col.location=(0,-.002,.688)
 # ——— الهاتف واليدان، مجموعة واحدة
 HP=empty('hp',MAN); HP.location=(0,-.430,.475); HP.rotation_euler=(math.radians(20),0,0)
@@ -57,9 +68,9 @@ scr=mat('scr',(0,0,0,1),0,.2,lin('#bcd4ff'),3); sp=plane('sc',.094,.197,scr,HP);
 def hands(P):
     Q=P.copy(); Q[...,0]=np.abs(P[...,0]); d=[ell(Q,(.071,.016,-.052),(.027,.026,.046))]
     d+=[cap(Q,(.073,.004,-.022-.0215*i),(.057,-.0175,-.018-.0215*i),.0118,.0112) for i in range(4)]+[cap(Q,(.057,-.0175,-.018-.0215*i),(.024+.004*abs(i-1),-.0165,-.014-.0215*i),.0110,.0096) for i in range(4)]
-    d+=[ell(Q,(.072,.028,-.036),(.018,.016,.020)),cap(Q,(.076,.018,-.070),(.114,.004,-.140),.029,.030)]
+    d+=[ell(Q,(.072,.028,-.036),(.018,.016,.020)),cap(Q,(.076,.018,-.070),(.118,.036,-.160),.028,.028),cap(Q,(.118,.036,-.160),(.134,.075,-.185),.028,.028)]
     return su(.007,*d)
-mesh('hands',hands,(-.17,-.06,-.19),(.17,.13,.06),.0030,skin,HP)
+mesh('hands',hands,(-.18,-.06,-.23),(.18,.13,.06),.0030,skin,HP)
 TH=[]
 for s in (-1,1):             # الإبهام مجسم وحده ليمرر على الشاشة
     e=empty('th',HP); e.location=(s*.070,.029,-.032); mesh('thumb',lambda P,s=s:su(.006,cap(P,(0,0,0),(-s*.020,.004,.040),.0142,.0122),cap(P,(-s*.020,.004,.040),(-s*.043,-.004,.060),.0122,.0102)),(-.075,-.03,-.03),(.075,.03,.085),.0026,skin,e); TH.append(e)
@@ -117,6 +128,7 @@ for i in range(3): b=lathe('bt',[(0,.003),(.0055,.003),(.0068,0),(.0,0)],btn,MAN
 def face(pitch,yaw=0,lid=.5,gaze=(0,-.35),smile=0,br=0):
     HE.rotation_euler=(math.radians(pitch),0,math.radians(yaw)); mouth['flat'].hide_render=smile>.5; mouth['smile'].hide_render=smile<=.5
     for s,(ir,up,lo,bw) in zip((-1,1),EY): ir.rotation_euler=(gaze[1],0,gaze[0]); up.rotation_euler=(-lid,0,0); lo.rotation_euler=(.52-.14*smile,0,0); bw.rotation_euler=(0,0,0); bw.location=(0,0,br*.004+.003*smile)
+if os.environ.get('SIM'): exec(open(HD+'/sit.py',encoding='utf-8').read()); sys.exit()
 exec(open(HD+'/set.py',encoding='utf-8').read())
 if os.environ.get('ANIM'): exec(open(HD+'/anim.py',encoding='utf-8').read())
 if __name__=='__main__':
