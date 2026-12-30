@@ -43,23 +43,26 @@ def body(P):
     # ثنيات القماش
     ax=np.abs(x); an=np.arctan2(y+.02,ax-.05); rk=np.hypot(ax-.05,y+.02)
     g=lambda u,p=3:(1-np.abs(np.sin(u)))**p                                               # ثنية حادة القمة
-    f=-.015*g(5.5*an+1.2*np.sin(9*ax)+.4,2)*np.exp(-((z-.17)/.11)**2)*np.clip((rk-.08)*7,0,1)*(y<.05)
+    f=-.017*g(8.5*an+1.6*np.sin(7*ax)+.4,2.2)*np.exp(-((z-.17)/.11)**2)*np.clip((rk-.08)*7,0,1)*(y<.05)
     f=f-.011*g(24*z+9*ax+14*y,2.5)*np.exp(-((ax-.262)/.07)**2-((z-.35)/.085)**2)-.010*g(15*z-11*ax+.6,2.5)*np.exp(-((z-.27)/.09)**2-(x/.19)**2)-.007*g(13*ax+6*z,3)*np.exp(-((z-.45)/.12)**2)-.007*g(30*(y*.8+ax*.6)+4*z,2.5)*np.exp(-((ax-.17)/.08)**2-((y+.28)/.10)**2)*(z>.26)
-    pl=np.maximum(np.abs(x)-.0165,-(z-.36)); b=b+f-.0035*np.clip(1-np.maximum(pl,0)/.003,0,1)*(y<0)
+    pl=np.maximum(np.abs(x)-.0165,-(z-.36)); b=b+1.55*f-.0035*np.clip(1-np.maximum(pl,0)/.003,0,1)*(y<0)
     b=np.maximum(b,-(ln(Q-A((.106,-.397,.3455)))-.036)); return np.maximum(b,-z+.004)
 MAN=empty('man'); mesh('thobe',body,(-.60,-.56,-.02),(.60,.30,.74),.0050,white,MAN,smooth=.6)
 col=torus('col',.066,.010,white,MAN,64); col.rotation_euler=(math.pi/2-.10,0,0); col.location=(0,-.002,.688)
 # ——— الهاتف واليدان، مجموعة واحدة
-HP=empty('hp',MAN); HP.location=(0,-.395,.475); HP.rotation_euler=(math.radians(-32),0,0)
+HP=empty('hp',MAN); HP.location=(0,-.430,.475); HP.rotation_euler=(math.radians(20),0,0)
 pb=slab('phone',.100,.205,.013,.018,.003,phm,HP,8); cb=slab('cam',.040,.044,.004,.012,.001,phm,HP,8); cb.location=(.024,-.0082,.072)
 for i,(a,b) in enumerate(((-.009,.010),(-.009,-.010),(.010,0))): c_=lathe('ln',[(0,0),(.0072,0),(.0072,.003),(0,.003)],lens,HP,24); c_.rotation_euler=(math.pi/2,0,0); c_.location=(.024+a,-.010,.072+b)
 scr=mat('scr',(0,0,0,1),0,.2,lin('#bcd4ff'),3); sp=plane('sc',.094,.197,scr,HP); sp.location=(0,.0072,0); sp.rotation_euler=(0,0,math.pi)
 def hands(P):
     Q=P.copy(); Q[...,0]=np.abs(P[...,0]); d=[ell(Q,(.071,.016,-.052),(.027,.026,.046))]
     d+=[cap(Q,(.073,.004,-.022-.0215*i),(.057,-.0175,-.018-.0215*i),.0118,.0112) for i in range(4)]+[cap(Q,(.057,-.0175,-.018-.0215*i),(.024+.004*abs(i-1),-.0165,-.014-.0215*i),.0110,.0096) for i in range(4)]
-    d+=[cap(Q,(.070,.028,-.030),(.052,.031,.012),.0135,.012),cap(Q,(.052,.031,.012),(.030,.024,.026),.012,.0105),cap(Q,(.076,.026,-.070),(.122,.086,-.110),.029,.029)]
+    d+=[ell(Q,(.072,.028,-.036),(.018,.016,.020)),cap(Q,(.076,.018,-.070),(.114,.004,-.140),.029,.030)]
     return su(.007,*d)
-mesh('hands',hands,(-.17,-.05,-.17),(.17,.13,.06),.0030,skin,HP)
+mesh('hands',hands,(-.17,-.06,-.19),(.17,.13,.06),.0030,skin,HP)
+TH=[]
+for s in (-1,1):             # الإبهام مجسم وحده ليمرر على الشاشة
+    e=empty('th',HP); e.location=(s*.070,.029,-.032); mesh('thumb',lambda P,s=s:su(.006,cap(P,(0,0,0),(-s*.020,.004,.040),.0142,.0122),cap(P,(-s*.020,.004,.040),(-s*.043,-.004,.060),.0122,.0102)),(-.075,-.03,-.03),(.075,.03,.085),.0026,skin,e); TH.append(e)
 # ——— الرأس، ووجهه إلى ناقص ص
 HE=empty('he',MAN); HE.location=(0,-.005,.722); HE.scale=(1.17,)*3
 def headf(P):
@@ -115,7 +118,8 @@ def face(pitch,yaw=0,lid=.5,gaze=(0,-.35),smile=0,br=0):
     HE.rotation_euler=(math.radians(pitch),0,math.radians(yaw)); mouth['flat'].hide_render=smile>.5; mouth['smile'].hide_render=smile<=.5
     for s,(ir,up,lo,bw) in zip((-1,1),EY): ir.rotation_euler=(gaze[1],0,gaze[0]); up.rotation_euler=(-lid,0,0); lo.rotation_euler=(.52-.14*smile,0,0); bw.rotation_euler=(0,0,0); bw.location=(0,0,br*.004+.003*smile)
 exec(open(HD+'/set.py',encoding='utf-8').read())
+if os.environ.get('ANIM'): exec(open(HD+'/anim.py',encoding='utf-8').read())
 if __name__=='__main__':
     os.makedirs(OUT,exist_ok=True)
-    for n in sys.argv[3:]:
+    for n in ([] if os.environ.get('ANIM') else sys.argv[3:]):
         t0=time.time(); PANEL[n](); sc.render.filepath=os.path.abspath(f'{OUT}/{n}.png'); bpy.ops.render.render(write_still=True); print('FR',n,round(time.time()-t0,1),flush=True)

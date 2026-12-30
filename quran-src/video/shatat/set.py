@@ -25,7 +25,7 @@ gls=mat('gls',lin('#8a3a12'),0,.08,coat=1); ist=lathe('ist',[(0,.128),(.026,.128
 LMP=empty('lmp'); LMP.location=(.66,.66,.56); gm=mat('gm',lin('#f4e6c8'),0,.6,lin('#ffc983'),0); sh_=lathe('shd',[(.15,.42),(.10,.66)],gm,LMP,64); lathe('lb',[(0,0),(.06,0),(.065,.02),(.02,.05),(.045,.16),(.05,.24),(.015,.36),(.015,.45)],brs,LMP,48); LPL=light('POINT','lpl',(.66,.60,1.10),(0,0,0),0,lin('#ffc27a'),.09)
 def mood(k):                # صفر: ليل بارد مشتت. واحد: دفء
     L=lambda a,b:a+(b-a)*k
-    KEY.data.energy=L(13,46); KEY.data.color=tuple(L(x,y) for x,y in zip(lin('#9fb6d6')[:3],lin('#ffdcaa')[:3])); FIL.data.energy=L(7,16); PHL.data.energy=L(1.5,.7); PHL.data.color=tuple(L(x,y) for x,y in zip(lin('#8fb4ff')[:3],lin('#ffeecb')[:3])); BG.inputs[1].default_value=L(.16,.34); LPL.data.energy=L(1.5,9); gm.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=L(.5,2.6); scr.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=2.5
+    KEY.data.energy=L(13,46); KEY.data.color=tuple(L(x,y) for x,y in zip(lin('#9fb6d6')[:3],lin('#ffdcaa')[:3])); FIL.data.energy=L(10,16); PHL.data.energy=L(1.15,.7); PHL.data.color=tuple(L(x,y) for x,y in zip(lin('#8fb4ff')[:3],lin('#ffeecb')[:3])); BG.inputs[1].default_value=L(.16,.34); LPL.data.energy=L(1.5,9); gm.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=L(.5,2.6); scr.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=2.5
 KEY.location=(-2.2,-1.5,1.7); KEY.rotation_euler=(Vector((0,-.1,.5))-KEY.location).to_track_quat('-Z','Y').to_euler(); KEY.data.size=.9
 def P(p,t,l,fc,m,c): 
     def g(): look(p,t,l); face(*fc); mood(m); clock(c)

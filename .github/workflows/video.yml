@@ -3,9 +3,9 @@ name: Render video
 on:
   workflow_dispatch:
     inputs:
-      part: { description: "folder", required: true, default: part2, type: choice, options: [part2, day, paper] }
+      part: { description: "folder", required: true, default: part2, type: choice, options: [part2, day, paper, shatat] }
       step: { description: "render one frame out of", required: true, default: "1", type: choice, options: ["1", "12"] }
-      chunks: { description: "chunks (JSON list): 64 frames each in part2, 32 in day and paper", required: true, default: "[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17]" }
+      chunks: { description: "chunks (JSON list): 64 frames each in part2, 32 in the others", required: true, default: "[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17]" }
 permissions: { contents: read }
 jobs:
   draft:
@@ -18,7 +18,7 @@ jobs:
     if: inputs.part != 'part2'
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    defaults: { run: { working-directory: quran-src/video/app-clips } }
+    defaults: { run: { working-directory: "quran-src/video/${{ inputs.part == 'shatat' && 'shatat' || 'app-clips' }}" } }
     steps:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
@@ -26,10 +26,10 @@ jobs:
           npm i --no-save --prefix "$RUNNER_TEMP/pw" playwright@1.66.1 > /dev/null
           "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium > /dev/null
           export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
-          if [ "$PART" = day ]; then node rec.js day_tl.js scr; ls scr | wc -l; else node pics.js tex; ls tex | wc -l; fi
+          if [ "$PART" = day ]; then node rec.js day_tl.js scr; ls scr | wc -l; elif [ "$PART" = shatat ]; then node feed.js; find tex -type f | wc -l; else node pics.js tex; ls tex | wc -l; fi
         env: { PART: "${{ inputs.part }}" }
       - uses: actions/upload-artifact@v4
-        with: { name: screens, path: "quran-src/video/app-clips/${{ inputs.part == 'day' && 'scr' || 'tex' }}", retention-days: 3 }
+        with: { name: screens, path: "quran-src/video/${{ inputs.part == 'shatat' && 'shatat' || 'app-clips' }}/${{ inputs.part == 'day' && 'scr' || 'tex' }}", retention-days: 3 }
   frames:
     needs: [draft, screens]
     if: always() && needs.draft.result == 'success' && needs.screens.result != 'failure' && needs.screens.result != 'cancelled'
@@ -39,7 +39,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix: { n: "${{ fromJSON(inputs.chunks) }}" }
-    defaults: { run: { working-directory: "quran-src/video/${{ inputs.part == 'part2' && 'daily-time/part2' || 'app-clips' }}" } }
+    defaults: { run: { working-directory: "quran-src/video/${{ inputs.part == 'part2' && 'daily-time/part2' || inputs.part == 'shatat' && 'shatat' || 'app-clips' }}" } }
     env: { STEP: "${{ inputs.step }}", K: "${{ matrix.n }}", PART: "${{ inputs.part }}" }
     steps:
       - uses: actions/checkout@v4
@@ -47,14 +47,14 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.13" }
       - run: |
-          pip install -q bpy==5.3.1 scipy==1.18.1 pillow==13.0.0
+          pip install -q bpy==5.3.1 scipy==1.18.1 pillow==13.0.0 scikit-image
           sudo apt-get install -y -q libegl1 libgl1 libxi6 libxkbcommon0 libsm6 libxxf86vm1 libxfixes3 libxrender1 ffmpeg > /dev/null
           if [ "$PART" = part2 ]; then mkdir -p tex && python ../tex.py && python tex.py; fi
       - if: inputs.part != 'part2'
         uses: actions/download-artifact@v4
-        with: { name: screens, path: "quran-src/video/app-clips/${{ inputs.part == 'day' && 'scr' || 'tex' }}" }
+        with: { name: screens, path: "quran-src/video/${{ inputs.part == 'shatat' && 'shatat' || 'app-clips' }}/${{ inputs.part == 'day' && 'scr' || 'tex' }}" }
       - run: |
-          case $PART in part2) F=film.py; N=64; T=1152;; day) F=day.py; N=32; T=780;; paper) F=paper.py; N=32; T=360;; esac
+          case $PART in part2) F=film.py; N=64; T=1152;; day) F=day.py; N=32; T=780;; paper) F=paper.py; N=32; T=360;; shatat) F=man.py; N=32; T=1080; export ANIM=1;; esac
           E=$((K*N+N)); if [ $E -gt $T ]; then E=$T; fi
           OUT=f python $F 1080 8 $((K*N)):$E:$STEP | grep --line-buffered -E "^FR|Error"
       - run: |
