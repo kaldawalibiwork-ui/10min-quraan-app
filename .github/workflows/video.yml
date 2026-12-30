@@ -5,6 +5,7 @@ on:
     inputs:
       part: { description: "folder", required: true, default: part2, type: choice, options: [part2] }
       step: { description: "render one frame out of", required: true, default: "1", type: choice, options: ["1", "12"] }
+      chunks: { description: "chunks, 64 frames each (JSON list)", required: true, default: "[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17]" }
 permissions: { contents: read }
 jobs:
   draft:
@@ -20,7 +21,7 @@ jobs:
     timeout-minutes: 120
     strategy:
       fail-fast: false
-      matrix: { n: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17] }
+      matrix: { n: "${{ fromJSON(inputs.chunks) }}" }
     defaults: { run: { working-directory: "quran-src/video/daily-time/${{ inputs.part }}" } }
     env: { STEP: "${{ inputs.step }}", K: "${{ matrix.n }}" }
     steps:
