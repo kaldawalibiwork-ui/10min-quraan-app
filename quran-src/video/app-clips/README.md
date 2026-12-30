@@ -9,6 +9,8 @@
 1. الإيقاعي محليًا: `node beat.js bf 0 792 1` ثم يجمع بـ ffmpeg مع `beat.wav`.
 2. الآخران على GitHub: Actions، ثم Render video، والجزء `day` أو `paper`، و`chunks` من 0 إلى 24 لـ `day` ومن 0 إلى 11 لـ `paper`. الشاشات يسجلها `rec.js` و`pics.js` في أول العمل.
 3. الصوت: `python snd.py beat` أو `day` أو `paper`. الموسيقى مركبة، والتعليق في `voice/` مولد آليا بـ `say.py`.
-4. التجميع: `bash mk.sh مجلد_الأجزاء day.wav 24 out.mp4`، وللورقي `paper.wav 12`.
+4. التجميع، والوسيطان الأخيران للون وتظليل الأطراف:
+   - `bash mk.sh أجزاء day.wav 24 out.mp4 "colorlevels=rimax=0.90:gimax=0.93:bimax=0.94,vibrance=0.10," PI/11`
+   - `bash mk.sh أجزاء paper.wav 12 out.mp4 "colorlevels=rimax=0.955:gimax=0.965:bimax=0.94,vibrance=0.08," PI/13`
 
 الآيات والتفسير تقرأ من التطبيق ولا تكتب في هذه الملفات. لا تلاوة في المقاطع. ولا أشخاص، ولا مصحف على أرض أو طاولة.
