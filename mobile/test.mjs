@@ -153,6 +153,19 @@ const tests = {
     assert.ok(story >= 1 && pic >= 3, `قصة ${story} ولوحات ${pic}`); assert.ok(await css(() => Object.keys(__app.S.done).length) >= 1);
     fine(p, `مزايا المقطع: قصة، و${pic} لوحات، وخط ${a} إلى ${z}، وسطوع، وليل، وخمس دقائق`);
   },
+  /* الميكروفون ينقطع بلا صوت: رسالة واضحة وزر يعمل، لا مشغل معطل. وبصوت: مشغل */
+  async mic() {
+    for (const n of [0, 900]) {
+      const p = await open({ seed: base() });
+      await p.evaluate((n) => { Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia: async () => ({ getTracks: () => [{ stop() {} }] }) } });
+        window.MediaRecorder = class { mimeType = 'audio/mp4'; start() { setTimeout(() => this.stop(), 60); } stop() { this.ondataavailable({ data: new Blob([new Uint8Array(n)]) }); this.onstop(); } }; }, n);
+      await p.locator('.hero [data-open]').first().click();
+      for (let i = 0; i < 60 && !(await p.locator('[data-rec]').count()); i++) await p.locator('.foot [data-next]').click();
+      await p.locator('[data-rec]').click(); await p.waitForTimeout(400);
+      assert.equal(await p.locator('.les audio').count(), n ? 1 : 0); assert.equal(/انقطع التسجيل/.test(await p.locator('.les').innerText()), !n);
+      assert.match(await p.locator('[data-rec]').innerText(), n ? /سجّل من جديد/ : /ابدأ التسجيل/); fine(p, n ? 'التسجيل بصوت' : 'انقطاع الميكروفون');
+    }
+  },
   async edges() { await edge('android', 34); await edge('ios', 19); },
   async pics() {
     const p = await open({ seed: base() });
