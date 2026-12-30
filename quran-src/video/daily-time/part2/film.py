@@ -29,7 +29,7 @@ st=empty('stand'); em=mat('stone',lin('#0F342B'),.1,.2,coat=.6)
 def cyl(n,r,h,z,m,r2=None,bv=.012):
     bm=bmesh.new(); bmesh.ops.create_cone(bm,cap_ends=True,segments=96,radius1=r,radius2=r2 or r,depth=h); me=bpy.data.meshes.new(n); bm.to_mesh(me); bm.free(); [setattr(p,'use_smooth',len(p.vertices)==4) for p in me.polygons]; o=obj(n,me,m,st); o.location=(0,0,z); q=o.modifiers.new('b','BEVEL'); q.width=bv; q.segments=3; q.limit_method='ANGLE'; return o
 cyl('p1',1.16,.14,.07,em); cyl('p1g',1.175,.02,.145,gold,bv=.004); cyl('p2',.98,.30,.29,em); cyl('p2g',.995,.022,.445,gold,bv=.004); cyl('p3',.93,.03,.465,em)
-Z0=.48; TH=math.radians(40); LL,UL=.80,.92; ZH=Z0+LL*math.sin(TH); wood=mat('wood',(1,1,1,1),0,.33,coat=.35); W=NT(wood); O=W.xyz(W.co('Object'))
+Z0=.48; TH=math.radians(40); LL,UL=.80,.92; ZH=Z0+LL*math.sin(TH); wood=mat('wood',(1,1,1,1),0,.5); W=NT(wood); O=W.xyz(W.co('Object'))
 gr=W.noise(W.vec(W.M('MULTIPLY',O[0],1.6),W.M('MULTIPLY',O[1],22),W.M('MULTIPLY',O[2],22)),1.3,6); fg=W.noise(W.vec(W.M('MULTIPLY',O[0],3),W.M('MULTIPLY',O[1],150),O[2]),1,2); col=W.mix(W.M('MULTIPLY',W.M('SUBTRACT',gr,.3),2.2),lin('#3E2212'),lin('#8C5A2C')); col=W.mix(W.M('MULTIPLY',fg,.35),col,lin('#2C170B'))
 tl=W.img('tile2.png',W.vec(W.M('DIVIDE',W.M('SUBTRACT',O[0],.04),.29),W.M('DIVIDE',W.M('ADD',O[1],.435),.29))); inn=W.M('MULTIPLY',W.M('LESS_THAN',W.M('ABSOLUTE',O[1]),.435),W.M('LESS_THAN',W.M('ABSOLUTE',W.M('SUBTRACT',O[0],.44)),.40)); inl=W.M('MULTIPLY',tl,inn)
 W.L.new(W.mix(inl,col,lin('#C9A45C')),W.b.inputs['Base Color']); W.L.new(inl,W.b.inputs['Metallic']); W.bump(W.M('ADD',W.M('MULTIPLY',inl,-.6),W.M('MULTIPLY',gr,.25)),.5,.01)
@@ -87,7 +87,7 @@ def beam(n,w0,w1,h,col,streak,core):
     K=14; me=bpy.data.meshes.new(n); me.from_pydata([((i/K-.5)*(w0+(w1-w0)*j/K),0,h*j/K) for j in range(K+1) for i in range(K+1)],[],[(j*(K+1)+i,j*(K+1)+i+1,(j+1)*(K+1)+i+1,(j+1)*(K+1)+i) for j in range(K) for i in range(K)]); uv=me.uv_layers.new()
     for l in me.loops: i=l.vertex_index; uv.data[l.index].uv=((i%(K+1))/K,(i//(K+1))/K)
     o=obj(n,me,m); o.visible_shadow=False; o.visible_diffuse=False; return o,tm,st_,top
-ST=beam('stream',.95,2.1,2.7,'#FBEBCB',5.5,1.6); BM=beam('beam',.34,1.7,6.5,'#E6BC6C',0,7.5); SW=beam('sweep',2.2,2.2,6,'#F2CF8C',2.2,3.2)
+ST=beam('stream',.95,2.1,2.7,'#FBEBCB',5.5,1.6); BM=beam('beam',.34,1.7,6.5,'#E6BC6C',0,7.5)
 # ——— الطريق: درجات، كل درجة كآية، تضيء واحدة بعد واحدة
 CP=np.array([(0,-1.55),(0,-2.6),(-.10,-4.2),(-.28,-5.9),(-.18,-7.4),(.55,-8.7),(1.9,-9.55),(3.6,-10.0),(5.6,-10.2),(8,-10.3)])
 from scipy.interpolate import CubicSpline
@@ -183,7 +183,7 @@ def setpts(t):
 cam=bpy.data.objects.new('cam',bpy.data.cameras.new('cam')); C.objects.link(cam); sc.camera=cam; cd=cam.data; cd.sensor_fit='VERTICAL'; cd.sensor_height=36; cd.dof.use_dof=True
 #     ث     سمت   بعد   ارتفاع  هدف: س  ص    ع     عدسة فتحة
 KY=[(-2,   .98, 7.4, 2.25,   0,  0,  1.42, 52, 1.8),(5,  .78, 5.7, 2.75,  0,  0,  1.38, 52, 1.8),(10, .50, 4.7, 3.05,  0,  0, 1.36, 52, 2.0),(15, .02, 4.9, 3.0, 0,-.05, 1.62, 50, 2.0),(18.5,-.20, 5.3, 3.9, 0,-.1, 1.25, 48, 2.4),
-    (23, -.42, 5.7, 5.0, 0,-.35, .82, 46, 2.8),(27.5,-.06, 6.6, 3.7, 0,-.9,.86, 45, 2.8),(33.5,.03, 9.2, 2.75, -.05,-2.0, .95, 44, 2.8),(40, .03, 12.3, 2.75, .02,-3.2, .98, 43, 3.2),(45, .0, 14.4, 2.95, .50,-4.2, .92, 42, 3.4),(50, -.03, 15.2, 3.05, 1.45,-4.9, .88, 42, 3.4)]
+    (23, -.42, 5.7, 5.0, 0,-.35, .82, 46, 2.8),(27.5,-.06, 6.6, 3.7, 0,-.9,.86, 45, 2.8),(33.5,.03, 9.2, 2.75, -.05,-2.0, .95, 44, 2.8),(40, .03, 12.3, 2.75, .02,-3.2, .98, 44, 3.2),(45, .0, 14.4, 2.95, .50,-4.2, .92, 45, 3.4),(50, -.03, 15.2, 3.05, 1.45,-4.9, .88, 45, 3.4)]
 from scipy.interpolate import PchipInterpolator,make_interp_spline
 _K=np.array(KY); _tt=np.linspace(-2,50,1041); _r=PchipInterpolator(_K[:,0],_K[:,1:])(_tt); _w=np.exp(-.5*(np.arange(-40,41)*.05/.75)**2); _w/=_w.sum(); _r=np.stack([np.convolve(np.pad(c,40,mode='edge'),_w,'valid') for c in _r.T],1); camv=lambda t:[float(np.interp(t,_tt,_r[:,i])) for i in range(8)]
 def camera(t):
@@ -196,8 +196,8 @@ fil.visible_glossy=False
 swp=light('SPOT','swp',(-6,-7,4.5),(0,-9,0),0,lin('#F6D797'),.8,spot_size=1.1,spot_blend=1); swp.visible_camera=False
 def setup(t):
     op=book(t); arr=f1(t,.2,6.5); pr=f1(t,10.2,14.5); und=f1(t,12.2,16.2); aft=f1(t,17.2,20); ac=f1(t,26,31)
-    pgE.default_value=.03+.15*pr; sideE.default_value=.10*pr; inner.data.energy=5.5*pr; up.data.energy=2.6*pr
-    key.data.energy=95+235*arr; rimL.data.energy=(140+240*arr)*(1+1.3*ac); rimL.location=(-3.2-4.2*ac,2.8,4+1.6*ac); rimL.rotation_euler=(Vector((0,0,1.3))-rimL.location).to_track_quat('-Z','Y').to_euler(); fil.data.energy=35+65*arr+25*und+70*f1(t,40,47); topL.data.energy=60+200*arr+140*und; back.data.energy=40+80*arr+230*und; wlE.inputs[1].default_value=.42+.38*arr+.38*und-.10*aft+.12*ac
+    pgE.default_value=.03+.09*pr+.16*ac; sideE.default_value=.10*pr; inner.data.energy=3.8*pr; up.data.energy=2.6*pr
+    key.data.energy=95+235*arr; rimL.data.energy=(140+240*arr)*(1+1.3*ac); rimL.location=(-3.2-4.2*ac,2.8,4+1.6*ac); rimL.rotation_euler=(Vector((0,0,1.3))-rimL.location).to_track_quat('-Z','Y').to_euler(); fil.data.energy=(35+65*arr+25*und)*(1-f1(t,34,41)); topL.data.energy=60+200*arr+60*und; back.data.energy=40+80*arr+230*und; wlE.inputs[1].default_value=.42+.38*arr+.38*und-.10*aft+.12*ac
     c=cam.matrix_world.translation if 0 else camera(t)[0]
     for (o,tm,s,top),ba in ((ST,(0,-.05,ZH+.10)),(BM,(0,0,ZH+.06))): o.location=ba; o.rotation_euler=(0,0,math.atan2(c.y,c.x)+math.pi/2); tm.default_value=t
     ST[2].default_value=1.05*f1(t,10.6,13.4)*(1-.62*aft); ST[3].default_value=max(.02,f1(t,10.6,14.5)); BM[2].default_value=.62*und*(1-.70*aft)+.22*f1(t,39,43); BM[3].default_value=max(.02,1.15*f1(t,12.2,15.6))
@@ -207,14 +207,14 @@ def setup(t):
     fr=front(t)
     for o,r_,p,g,tl0,s in STEP:
         k=f1(t,tl0-.35,tl0+.45); z=-.075+.105*k; o.location=(p[0],p[1],z); r_.location=(p[0],p[1],z-.006); o.hide_render=r_.hide_render=bool(k<=0); u=t-tl0; g.default_value=k*(.62+2.1*math.exp(-max(u,0)*1.1)) if u>-.4 else 0
-        g.default_value+=k*(2.4*math.exp(-((s-PL*1.05*f1(t,42.6,48.4))/1.3)**2)*f1(t,42.8,43.8)+.35*f1(t,43,47))
+        g.default_value+=k*(4.2*math.exp(-((s-11.6*f1(t,42.2,48.6))/1.5)**2)*f1(t,42.8,43.8)+.35*f1(t,43,47))
     for i,o in enumerate(glow): s=max(0,fr-(0,.9,2.4)[i]); p=path(s); o.location=(p[0],p[1],.38); o.data.energy=(16,9,6)[i]*f1(t,26,27.5)
     for cs,tl0 in GT:
         g=f1(t,tl0-.2,tl0+3.0)
         for o in cs: o.data.bevel_factor_end=max(g,.0001); o.hide_render=bool(g<=0)
     for x in TR: x.grow(t)
     budE.default_value=.5+2.0*f1(t,39.5,42.5)
-    u=f1(t,43.6,48.6); SW[0].location=(-3.6+8.6*u,-6.2-2.6*u,-.3); SW[0].rotation_euler=(0,.30,0); SW[1].default_value=t; SW[2].default_value=.8*math.sin(math.pi*min(1,max(0,(t-43.6)/5.4))); SW[3].default_value=1; SW[0].hide_render=t<43.6
+    u=f1(t,43.6,48.6)
     swp.location=(-5+7*u,-8.5,4.2); swp.rotation_euler=(Vector((-3+9*u,-8.8,0))-swp.location).to_track_quat('-Z','Y').to_euler(); swp.data.energy=1500*math.sin(math.pi*min(1,max(0,(t-43)/6.4)))
     setpts(t)
 if __name__=='__main__':
