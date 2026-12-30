@@ -36,7 +36,16 @@ def cards(t):
             k=max(0,t-19.75-.02*i); p=p+Vector((-3.4*k*k-1.2*k,-.25*k,.35*k)); rot=(rot[0]+1.5*k,rot[1]-3.2*k,rot[2]-2*k)
         # لا تقترب بطاقة من وجهه أمام الكاميرا
         if p.y<-.20 and abs(p.x)<.36 and u>.7 and t<19.8: p.x=math.copysign(.36,p.x if abs(p.x)>1e-3 else (1 if i%2 else -1)); 
-        show(L,True); e.location=p; e.rotation_euler=rot; e.scale=(s,)*3
+        p.z-=max(0,p.z-.84)*sx(-p.x,.04,.24); show(L,True); e.location=p; e.rotation_euler=rot; e.scale=(s,)*3
+# وجه الساعة: أرقام واضحة وعقارب عريضة، وتظهر كاملة في كل لقطة. الهدف بالبكسل: س، ص، نصف القطر
+DM,_t,DB=imgmat('dial',.30); _t.image=rimg('tex/dial.png'); DM.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=lin('#8d8a80'); [setattr(o,'hide_render',True) for o in CL.children if o.name.startswith('tk')]
+_e,_L=rcard('dl',.302,.302,DM,DM,CL,.4999); _L[1].hide_render=True; _e.location=(0,-.0245,0); hm2=mat('hm2',lin('#17231c'),0,.5); hm3=mat('hm3',lin('#b8322a'),0,.5)
+for e_,w_,l_,m_ in ((HH,.021,.092,hm2),(HM_,.014,.138,hm3)): [bpy.data.objects.remove(o) for o in list(e_.children)]; o=slab('h2',w_,l_,.005,w_*.45,0,m_,e_,4); o.location=(0,0,l_/2-.018)
+HM_.location.y=-.043; o=lathe('pin',[(0,.006),(.013,.006),(.013,0),(0,0)],hm3,CL,24); o.rotation_euler=(math.pi/2,0,0); o.location=(0,-.044,0)
+CPX={0:(235,590,140),2:(230,640,155),3:(215,620,165),4:(190,590,150),5:(200,620,150),7:(190,530,145),8:(285,800,140),9:(185,330,150)}
+def place(i,a):
+    if i not in CPX: return
+    p,t,l=[mixv(a[k],a[k+3],.5) for k in (0,1)]+[(a[2]+a[5])/2]; x,y,R=CPX[i]; q=(Vector(t)-Vector(p)).to_track_quat('-Z','Y'); f=36/l/1920; d=q@Vector(((x-540)*f,(960-y)*f,-1)); k=(.80-p[1])/d.y; CL.location=Vector(p)+d*k; CL.scale=(R*f*k/.171,)*3; CL.scale.y=1
 # شاشتا الدرس في الهواء
 PM=[imgmat(f'ph{i}',.95) for i in range(2)]; PH=[rcard(f'pp{i}',.30,.30*818/390,PM[i][0],pbk) for i in range(2)]
 def phones(t):
@@ -67,7 +76,7 @@ CAMS=[((.15,-4.15,1.0),(0,0,.76),50,(.12,-3.75,1.0),(0,0,.76),50),
  ((.18,-2.45,.98),(.0,-.05,.95),62,(.12,-2.25,.98),(0,-.05,.95),62)]
 wfi=None
 def setup(t,f):
-    i=min(9,int(np.searchsorted(SH_,t+1e-6)-1)); u=(t-SH_[i])/(SH_[i+1]-SH_[i]); a=CAMS[i]; u=u*u*(3-2*u)*.5+u*.5; look(mixv(a[0],a[3],u),mixv(a[1],a[4],u),a[2]+(a[5]-a[2])*u); cam.clip_start=.02
+    i=min(9,int(np.searchsorted(SH_,t+1e-6)-1)); u=(t-SH_[i])/(SH_[i+1]-SH_[i]); a=CAMS[i]; u=u*u*(3-2*u)*.5+u*.5; look(mixv(a[0],a[3],u),mixv(a[1],a[4],u),a[2]+(a[5]-a[2])*u); cam.clip_start=.02; place(i,a)
     pi,ya,li,gx,gy,br=sk(t,FACE)
     if t<14.5: gx+=.05*math.sin(3.1*t)*math.sin(1.3*t); gy+=.03*math.sin(5.3*t)                  # عين تتنقل بلا تركيز
     bl=max([0]+[1-abs(t-b)/.11 for b in BK]); lid=li+(-.75-li)*min(1,1.3*bl) if bl>0 else li
@@ -82,12 +91,14 @@ def setup(t,f):
     o_=1.0 if 21.7<=t<26 else 0.0; TH[0].rotation_euler=(-l*18*(1-o_*.5),r-.72*o_,0); TH[1].rotation_euler=(0,.04*math.sin(t)+.72*o_,0)
     mood(sx(t,19.6,21.2)*.55+sx(t,23.5,24.6)*.45); b=(1-sx(t,14.55,14.75)*.0)
     clock(float(np.interp(t,[k[0] for k in CLK],[k[1] for k in CLK])) if not 7.4<t<14.5 else float(PchipInterpolator([k[0] for k in CLK[:5]],[k[1] for k in CLK[:5]])(t)))
-    cards(t); phones(t); fn=f'tex/scr/{f:04d}.jpg'
+    DB.inputs['Emission Strength'].default_value=.34+.10*sx(t,19.6,24); cards(t); phones(t); fn=f'tex/scr/{f:04d}.jpg'
     if not os.path.exists(fn): fn='tex/app.png' if t>24 else f'tex/c{int(t*1.6)%8}.png' if t<14.6 else 'tex/c3.png'
     global wfi; im=rimg(fn); old=wfi; ST_.image=im; wfi=im
     if old and old!=im and '/scr/' in old.filepath: bpy.data.images.remove(old)
     ov=i in (1,6); [setattr(o,'hide_render',True) for o in HE.children_recursive] if ov else [setattr(o,'hide_render',False) for o in HE.children_recursive if o not in mouth.values()]; SB.inputs['Emission Strength'].default_value=1.0 if ov else 2.2; PHL.hide_render=ov; bk.hide_render=False
 from scipy.interpolate import PchipInterpolator
+CLKF=lambda t: float(np.interp(t,[k[0] for k in CLK],[k[1] for k in CLK])) if not 7.4<t<14.5 else float(PchipInterpolator([k[0] for k in CLK[:5]],[k[1] for k in CLK[:5]])(t))
+if os.environ.get('CLKJ'): json.dump([int(CLKF(f/24)+1e-6) for f in range(1080)],open('clk.json','w')); sys.exit()
 if __name__=='__main__':
     os.makedirs(OUT,exist_ok=True)
     for f in [f for a in sys.argv[3:] for f in (range(*map(int,a.split(':'))) if ':' in a else [int(a)])]:
