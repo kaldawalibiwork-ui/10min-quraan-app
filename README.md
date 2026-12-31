@@ -20,6 +20,9 @@
 | `mobile/store/` | نصوص المتجرين وصورهما |
 | [docs/PUBLISH.md](docs/PUBLISH.md) | نشر الموقع لعدد كبير من الزوار |
 | `security/` و `tools/` | فحوص الأمان. القواعد في [CLAUDE.md](CLAUDE.md) |
+| [docs/SESSIONS.md](docs/SESSIONS.md) | تقسيم العمل بين الجلستين، وما رُفع وما بقي |
+| `docs/lajna/` | ملاحظات لجنة المراجعة |
+| `quran-src/video/hub/` | صفحة تجمع المقاطع كلها |
 | `docs/` | [سجل النقل](docs/MIGRATION.md) من المستودع السابق |
 
 ## التشغيل

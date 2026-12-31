@@ -1,0 +1,28 @@
+import re
+import pathlib
+t=(pathlib.Path(__file__).resolve().parents[3]/'quran.html').read_text(encoding='utf8')
+F=''.join(re.search(r'@font-face\{font-family:%s;[^}]*\}'%n,t)[0] for n in('KU','UI'))
+V=[('ec','عشر دقائق من يومك','التطبيق من الصباح إلى ما قبل النوم','٢٠ ثانية','بلا موسيقى'),('ad','ابدأ وردك اليومي','المدينة الصلصالية وشجرة العلم، وفيها التطبيق حيًّا','٢٥ ثانية','بلا موسيقى'),('ad45','ابدأ رحلتك مع القرآن','النسخة الطويلة من مقطع المدينة الصلصالية','٤٥ ثانية','بلا موسيقى'),('ard','أرض ميتة','تأملي من سورة الحديد، بلا أي إعلان','٣٠ ثانية','بلا موسيقى'),('shatat','كفاية شتات','ثلاث ساعات تصفّح، ثم عشر دقائق تنفع','٤٥ ثانية','بلا موسيقى'),('day','يوم مع التطبيق','من صباحك إلى ليلك، بنمط سينمائي','٣٢ ثانية','بلا موسيقى'),('paper','المسرح الورقي','معاني لوحات الدروس مجسّمة من ورق','٣٠ ثانية','بلا موسيقى'),('beat','درس كامل في عشر دقائق','محطات الدرس الخمس بنمط طباعي سريع','٢٦ ثانية','بلا موسيقى'),('intro','المقطع التعريفي','مزايا الموقع: وقتك وأيامك وحجم الخط','٣٧ ثانية','بلا موسيقى'),('part1','وقت يومي للقرآن','الجزء الأول من الحملة','١٥ ثانية','فيه موسيقى'),('part2','آية بعد آية','الجزء الثاني من الحملة: علم يتبعه عمل','٤٨ ثانية','فيه موسيقى')]
+c=''.join(f'<article id="{k}"><video controls playsinline preload="none" poster="v/{k}.jpg" src="v/{k}.mp4" aria-label="{n}"></video><h3>{n}</h3><p>{d}</p><small>{s}، {m}</small><button hidden id="save-{k}" data-k="{k}" data-n="{n}">حفظ المقطع</button></article>' for k,n,d,s,m in V)
+U='https://kaldawalibiwork-ui.github.io/ahlan-app/quran.html'
+open('index.html','w',encoding='utf8').write(f'''<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>مقاطع عشر دقائق مع القرآن</title><meta name="claude:search" content="صفحة تجمع رابط موقع عشر دقائق مع القرآن وأحد عشر مقطع فيديو طوليًّا تُشغَّل وتُحفظ من مكان واحد. فيها زر يفتح الموقع وزر ينسخ رابطه. خلفيتها خضراء زيتونية، وتُعرف أيضا بمكتبة المقاطع أو معرض الفيديو."><meta name="viewport" content="width=device-width,initial-scale=1"><style>{F}
+:root{{color-scheme:light dark;--bg:light-dark(#ecefdf,#151b14);--ink:light-dark(#232c21,#eceedf);--mute:light-dark(#4d5747,#aeb8a2);--pri:light-dark(#3c5733,#b9d09e);--on:light-dark(#fff,#151b14);--top:light-dark(#36502e,#22331d)}}
+:root[data-theme=light]{{color-scheme:light}}:root[data-theme=dark]{{color-scheme:dark}}
+*{{box-sizing:border-box;min-width:0}}body{{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 UI,Tahoma,sans-serif;overflow-x:clip}}
+h1,h2,h3,p{{margin:0}}h1,h2,h3{{font-family:KU,UI,Tahoma,sans-serif;line-height:1.3}}
+header,main{{padding:clamp(28px,4vw,56px) max(5vw,16px)}}header>div,main>div{{max-width:1240px;margin:auto}}
+header{{background:var(--top);color:#fff}}header>div{{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:32px;align-items:center}}header img{{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:24px;display:block}}
+h1{{font-size:clamp(34px,6vw,52px)}}header p{{margin:12px 0 22px;color:#e3ead2;max-width:34em}}.b{{display:flex;flex-wrap:wrap;gap:12px}}
+.b a,button{{font:650 16px/1.4 UI,Tahoma,sans-serif;min-height:48px;padding:12px 22px;border-radius:14px;border:0;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}}
+.b a{{background:#eab65c;color:#232c21}}.b button{{background:#ffffff24;color:#fff}}.u{{direction:ltr;text-align:right;font-size:14px;margin:16px 0 0!important;overflow-wrap:anywhere;user-select:all}}
+:is(a,button,video):focus-visible{{outline:3px solid #eab65c;outline-offset:3px}}
+h2{{font-size:30px;margin-bottom:20px}}.g{{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:32px 22px}}
+article{{display:flex;flex-direction:column;gap:4px}}video{{width:100%;aspect-ratio:9/16;border-radius:20px;background:#10170f;display:block;margin-bottom:8px;object-fit:cover}}h3{{font-size:22px}}article p{{color:var(--mute);flex:1}}small{{font-size:14px;color:var(--mute)}}article button{{background:var(--pri);color:var(--on);margin-top:8px}}[hidden]{{display:none!important}}
+@media(max-width:620px){{header>div{{grid-template-columns:1fr}}header img{{aspect-ratio:16/10;order:-1;object-position:50% 62%}}.g{{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 14px}}h3{{font-size:19px}}article p{{font-size:15px}}article button{{padding:10px}}}}
+</style></head><body><header><div><section><h1>عشر دقائق مع القرآن</h1><p>الموقع والمقاطع الأحد عشر في مكان واحد. شغّل المقطع من هنا، أو احفظه وأرسله.</p><div class="b"><a href="{U}" target="_blank" rel="noopener">افتح الموقع</a><button id="copy">انسخ رابط الموقع</button></div><p class="u">{U}</p></section><img src="v/top.jpg" alt="قلب من الخزامى وسط مرج أخضر"></div></header><main><div><h2>المقاطع</h2><div class="g">{c}</div></div></main>
+<script>{{
+const say=(b,t)=>{{const o=b.dataset.t??=b.textContent;b.textContent=t;clearTimeout(b._t);b._t=setTimeout(()=>b.textContent=o,2600)}};
+const cp=document.getElementById('copy');cp.onclick=()=>navigator.clipboard.writeText('{U}').then(()=>say(cp,'نُسخ الرابط'),()=>say(cp,'انسخه من الأسفل'));
+const vs=[...document.querySelectorAll('video')];vs.forEach(v=>v.addEventListener('play',()=>vs.forEach(o=>o!==v&&o.pause())));
+Promise.resolve(window.claude?.use?.('downloads')).then(d=>{{if(!d)return;document.querySelectorAll('[data-k]').forEach(b=>{{b.hidden=false;b.onclick=async()=>{{b.disabled=true;say(b,'يُجهَّز المقطع');try{{const r=await fetch('v/'+b.dataset.k+'.mp4');if(!r.ok)throw 0;await d.save({{filename:b.dataset.n+'.mp4',data:await r.blob()}});say(b,'تم')}}catch(e){{say(b,'لم يُحفظ')}}b.disabled=false}}}})}}).catch(()=>{{}});
+}}</script></body></html>''')
