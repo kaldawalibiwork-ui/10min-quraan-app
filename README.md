@@ -22,7 +22,7 @@
 | `security/` و `tools/` | فحوص الأمان. القواعد في [CLAUDE.md](CLAUDE.md) |
 | [docs/SESSIONS.md](docs/SESSIONS.md) | تقسيم العمل بين الجلستين، وما رُفع وما بقي |
 | `docs/lajna/` | ملاحظات لجنة المراجعة |
-| `quran-src/video/hub/` | صفحة تجمع المقاطع كلها |
+| `quran-src/video/hub/` | صفحة تجمع المقاطع كلها. والمقاطع نفسها بجودتها الكاملة في فرع `media` |
 | `docs/` | [سجل النقل](docs/MIGRATION.md) من المستودع السابق |
 
 ## التشغيل
