@@ -17,3 +17,4 @@ __pycache__/
 quran-src/out/
 /dist/
 .wrangler/
+/out/

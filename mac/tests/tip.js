@@ -1,0 +1,3 @@
+const a=__app,L=a.L;a.setS({done:{},half:{},cards:{},notes:{},acts:{},mins:{},seen:true,mode:'day',min:30});
+for(const [s,v] of [[93,1],[95,1],[56,57]]){const i=L.findIndex(l=>l.s===s&&l.a===v);a.open(i);let ok=0,n=0;while(!ok&&a.ses&&a.ses.step<8&&n++<40){a.draw();await w(60);for(const b of document.querySelectorAll('button[data-w]')){const g=L[i].g.find(g=>g[0]+','+g[1]===b.dataset.w);if(g&&g[3]){b.click();await w(250);log.push(s+' '+(document.querySelector('.foot .t')||{}).innerText);await shot('tip'+s);ok=1;break}}
+ if(!ok){const x=q('[data-next]');if(x&&!x.disabled)x.click();else a.ses.step=a.ses.st.find(y=>y>a.ses.step)||8}}if(!ok)log.push(s+' لم يظهر')}

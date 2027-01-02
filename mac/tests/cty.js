@@ -1,0 +1,4 @@
+const a=__app,L=a.L,css=new CSSStyleSheet();css.replaceSync('*,*::before,*::after{transition:none!important;animation:none!important}:root{--safe-area-inset-bottom:34px;--safe-area-inset-top:47px}');document.adoptedStyleSheets=[css];document.documentElement.classList.add('ios');
+let H=20;Date.prototype.getHours=function(){return Math.floor(H)};Date.prototype.getMinutes=function(){return Math.round(H%1*60)};const T=[];
+for(const [h,n] of [[21.5,5],[5.3,12],[10,25],[17.6,60],[22,151]]){H=h;const done={};L.slice(0,n).forEach(l=>done[l.id]='2026-12-20');a.setS({done,half:{},cards:{},notes:{},acts:{},mins:{},seen:true,mode:'day',min:30});a.setG(null);a.setTab('today');const t=performance.now();a.draw();await w(30);T.push(Math.round(performance.now()-t));await w(500);scrollTo(0,0);await shot('cty'+n)}
+log.push(document.getElementById('city').dataset.win,T.join());

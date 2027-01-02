@@ -1,0 +1,11 @@
+import WebKit
+let A=CommandLine.arguments,app=NSApplication.shared;app.setActivationPolicy(.accessory)
+let js="const w=ms=>new Promise(r=>setTimeout(r,ms)),q=s=>document.querySelector(s),log=[],err=window.__e||[];const shot=n=>webkit.messageHandlers.s.postMessage(n);try{"+(try! String(contentsOfFile:A[2],encoding:.utf8))+"}catch(e){err.push('T '+e+' '+(e.stack||'').slice(0,300))}return JSON.stringify({log,err})"
+let H=A.count>5 ? Double(A[5])!:926,WW=A.count>4 ? Double(A[4])!:428
+class D:NSObject,WKNavigationDelegate,WKScriptMessageHandlerWithReply{
+ func userContentController(_ c:WKUserContentController,didReceive m:WKScriptMessage,replyHandler:@escaping(Any?,String?)->Void){let cf=WKSnapshotConfiguration();cf.afterScreenUpdates=true;m.webView!.takeSnapshot(with:cf){i,e in if let i=i{let r=NSBitmapImageRep(data:i.tiffRepresentation!)!;try? r.representation(using:.png,properties:[:])!.write(to:URL(fileURLWithPath:A[3]+"/"+(m.body as! String)+".png"))};replyHandler(1,nil)}}
+ func webView(_ w:WKWebView,didFinish n:WKNavigation!){w.callAsyncJavaScript(js,in:nil,in:.page){r in switch r{case .success(let v):print(v);case .failure(let e):print(e)};exit(0)}}}
+let d=D(),cf=WKWebViewConfiguration();cf.mediaTypesRequiringUserActionForPlayback=[];cf.websiteDataStore = .nonPersistent();cf.userContentController.addScriptMessageHandler(d,contentWorld:.page,name:"s")
+cf.userContentController.addUserScript(WKUserScript(source:"window.__e=[];addEventListener('error',e=>__e.push('E '+(e.message||('load '+(e.target.src||'')))),true);addEventListener('unhandledrejection',e=>__e.push('R '+e.reason));addEventListener('securitypolicyviolation',e=>__e.push('CSP '+e.violatedDirective+' '+e.blockedURI))",injectionTime:.atDocumentStart,forMainFrameOnly:true))
+let w=WKWebView(frame:NSRect(x:0,y:0,width:WW,height:H),configuration:cf);let win=NSWindow(contentRect:w.frame,styleMask:[.borderless],backing:.buffered,defer:false);win.contentView=w;win.alphaValue=0.01;win.ignoresMouseEvents=true;win.orderFrontRegardless();w.navigationDelegate=d
+let u=URL(fileURLWithPath:A[1]);w.loadFileURL(u,allowingReadAccessTo:URL(fileURLWithPath:"/"));DispatchQueue.main.asyncAfter(deadline:.now()+75){print("timeout");exit(1)};app.run()

@@ -1,0 +1,6 @@
+const a=__app,bad=[];let n=0,im=new Set();a.setS({done:{},half:{},cards:{},notes:{},acts:{},mins:{},seen:true,mode:'day',min:30});
+for(let i=0;i<a.L.length;i++)for(let c=0;c<4;c++){a.setTl({i,c});a.draw();const t=q('#app').innerText;n++;if(/[{}]|\n[@^>~=] /.test(t))bad.push(a.L[i].id+' '+c+' '+(t.match(/.{15}[{}].{15}/)||[''])[0]);for(const e of document.querySelectorAll('.ph')){const b=getComputedStyle(e).backgroundImage;if(b==='none')bad.push(a.L[i].id+' بلا لوحة '+e.className);else im.add(b.slice(5,-2))}}
+let mi=0;await Promise.all([...im].map(u=>new Promise(r=>{const x=new Image();x.onload=r;x.onerror=()=>{mi++;bad.push(u);r()};x.src=u})));log.push('مجالس '+n+' لوحات '+im.size+' ناقص '+mi,bad.slice(0,8));
+/* الميكروفون: انقطاع بلا صوت، ثم تسجيل سليم */
+class MR{constructor(){this.mimeType='audio/mp4'}start(){}stop(){this.ondataavailable({data:new Blob(MR.d)});this.onstop()}};window.MediaRecorder=MR;Object.defineProperty(navigator,'mediaDevices',{value:{getUserMedia:async()=>({getTracks:()=>[{stop(){}}]})},configurable:true});
+a.setTl(null);a.open(0);a.ses.step=6;a.draw();MR.d=[];await a.recT();a.recT();log.push('انقطاع: '+/انقطع التسجيل/.test(q('#app').innerText)+' مشغل '+!!q('audio'));MR.d=['x'];await a.recT();a.recT();log.push('سليم: رسالة '+/انقطع التسجيل/.test(q('#app').innerText)+' مشغل '+!!q('audio'));
