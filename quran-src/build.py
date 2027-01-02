@@ -345,6 +345,8 @@ def main():
         if len(set(keys + inline)) != len(keys + inline) or not set(inline) <= set(photos) or len(bless) != 1:
             errors.append(f'خاطرة {ref}: صورة مكررة أو مجهولة، أو بلا كلمة ختام')
             continue
+        if any(x[:2] == '@ ' and (k + 1 == len(paras) or paras[k + 1][:2] in ('@ ', '= ', '--', '~ ', '> ')) for k, x in enumerate(paras)):
+            errors.append(f'خاطرة {ref}: صورة بلا نص تحتها')
         used.update(keys + inline)
         tok = lambda x: ' '.join(w for w in map(skel, x.replace('،', ' ').replace('الليل', 'اليل').split()) if w)
         here = tok(plain(' '.join(T[s, x] for x in range(cur['a'], cur['b'] + 1)).replace('\u0670', 'ا')))
