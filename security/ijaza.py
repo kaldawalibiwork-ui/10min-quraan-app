@@ -8,7 +8,7 @@ import datetime, hashlib, json, os, sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 REG = os.path.join(ROOT, 'docs', 'lajna', 'ijaza.json')
-FILES = ['lessons.txt', 'nuzul.txt', 'quotes.txt', 'scenes.txt', 'tadabbur.txt', 'pics.txt']
+FILES = ['lessons.txt', 'nuzul.txt', 'quotes.txt', 'scenes.txt', 'tadabbur.txt', 'pics.txt', 'nafy.txt']
 
 
 def now():

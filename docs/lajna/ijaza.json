@@ -1,12 +1,13 @@
 {
- "decision": "docs/lajna/51-114",
+ "decision": "docs/lajna/39-42 و docs/lajna/mac-2027-01-02",
  "date": "2027-01-02",
  "files": {
-  "lessons.txt": "9011b3799be9f465448707a9e220ffac4fd5f6ea56cc9bd97f12057c5f82952c",
-  "nuzul.txt": "c366b607f006793cec98bf41e70fbbe89681f35b97dc9435ef59f6dfebdce1d4",
-  "quotes.txt": "bee13f1360fda860e433b4dae53a1f0c4051a877755dde10a152245c0abd3575",
-  "scenes.txt": "26e09433457de68960aa50daf749b3df7b862109c68e94e7488c8632051d99b7",
-  "tadabbur.txt": "8a18ba7c0512874ba9f95ec9f9405db778027e95acd1a92ada661215fe15073e",
-  "pics.txt": "e087aa69dd27e8eb397276a8b73360718982fc3815690c53b782a9153466d7c2"
+  "lessons.txt": "9539bdfebb720905aff16e0f897de3a03121fda276e5dc95ffe5c431be3295b7",
+  "nuzul.txt": "9d2f472b7a5023b0f7577f2aa3085a0a2729e3659b9902f64f241de0e350005f",
+  "quotes.txt": "010f4d2cc0b4aa7bff7aea692e4734c0b52dba9ad7c58647739a97a93e572e21",
+  "scenes.txt": "559e98d59c7920b84143c88aafe5290e49ea480a99cfe963b155e6bbd157edbe",
+  "tadabbur.txt": "5d0d5a2461c7151af7d776af654626be404752fbb326cd02b2c0f1ced924f611",
+  "pics.txt": "b13da961bc81138a6f4313e8bc9ed1901eb977a4fa7cca0b7d990a3419c83372",
+  "nafy.txt": "a5075aadbc4fa51467d0d243832a43d686beb6a8914b2e89d8b2df8e6222285a"
  }
 }

@@ -271,6 +271,16 @@ def main():
         elif kind == 'Q':
             cur['q'] = rest
 
+    # كلمات قبلها نفي أو نهي: المعنى للكلمة وحدها، ويظهر ما قبلها في الآية عند لمسها. nafy.txt: السورة:الآية الكلمة عدد-ما-قبلها
+    for line in open(os.path.join(HERE, 'nafy.txt'), encoding='utf-8'):
+        ref, w, k = line.split()
+        s, a = map(int, ref.split(':'))
+        hit = [g for l in lessons if l['s'] == s for g in l['g'] if l['a'] + g[0] == a and plain(l['v'][g[0]].split()[g[1]]) == plain(w)]
+        if len(hit) != 1 or hit[0][1] < int(k):
+            errors.append(f'nafy.txt: {ref} {w}: ليست كلمة مشروحة')
+        else:
+            hit[0].append(int(k))
+
     # العروض البصرية: كل تعليق نص حرفي من الميسر أو من الحديث
     photos, vis = {}, None
     for line in open(os.path.join(HERE, 'pics.txt'), encoding='utf-8'):
@@ -384,7 +394,7 @@ def main():
     if '-v' in sys.argv:
         for l in lessons:
             print('##', l['s'], l['a'], l['t'])
-            print('  ', ' | '.join(f"{l['v'][i].split()[j]} = {g}" for i, j, g in l['g']))
+            print('  ', ' | '.join(f"{l['v'][i].split()[j]} = {g}" for i, j, g, *_ in l['g']))
             for h in l['h']:
                 print('  ', h['r'], h['c'], h['t'][:4000 if len(h['t']) < 600 else 300])
     html = open(os.path.join(HERE, 'template.html'), encoding='utf-8').read()
