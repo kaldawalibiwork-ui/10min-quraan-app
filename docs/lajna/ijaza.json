@@ -1,5 +1,5 @@
 {
- "decision": "docs/lajna/39-42 و docs/lajna/mac-2027-01-02",
+ "decision": "docs/lajna/allim-2027-01-02 و39-42 وmac-2027-01-02",
  "date": "2027-01-02",
  "files": {
   "lessons.txt": "9539bdfebb720905aff16e0f897de3a03121fda276e5dc95ffe5c431be3295b7",
@@ -8,6 +8,8 @@
   "scenes.txt": "559e98d59c7920b84143c88aafe5290e49ea480a99cfe963b155e6bbd157edbe",
   "tadabbur.txt": "5d0d5a2461c7151af7d776af654626be404752fbb326cd02b2c0f1ced924f611",
   "pics.txt": "b13da961bc81138a6f4313e8bc9ed1901eb977a4fa7cca0b7d990a3419c83372",
-  "nafy.txt": "a5075aadbc4fa51467d0d243832a43d686beb6a8914b2e89d8b2df8e6222285a"
+  "nafy.txt": "a5075aadbc4fa51467d0d243832a43d686beb6a8914b2e89d8b2df8e6222285a",
+  "dars.txt": "a73350adc21d84c445f997e01b6240354112800f917abeadad823123c91d7b65",
+  "ayat.json": "f40f532e96d1ce657a1fedaf60f035ddc71df5440f35f114c6b045596952866b"
  }
 }

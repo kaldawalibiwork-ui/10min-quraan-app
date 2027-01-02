@@ -81,9 +81,10 @@ jobs:
       - name: Tests on the phone
         timeout-minutes: 20
         run: |
+          adb shell settings put secure location_mode 3; adb emu geo fix 46.68 24.71
           cd android; ./gradlew --no-daemon -q :app:connectedDebugAndroidTest || { tail -40 "$RUNNER_TEMP/emu.log"; exit 1; }
           # Gradle also reports success when the phone goes away in the middle, so count the tests
-          grep -h '<testsuite ' app/build/outputs/androidTest-results/connected/debug/TEST-*.xml | tee /dev/stderr | grep -q 'tests="5" failures="0" errors="0" skipped="0"' || { free -m; sudo dmesg | tail -15; tail -40 "$RUNNER_TEMP/emu.log"; exit 1; }
+          grep -h '<testsuite ' app/build/outputs/androidTest-results/connected/debug/TEST-*.xml | tee /dev/stderr | grep -q 'tests="6" failures="0" errors="0" skipped="0"' || { free -m; sudo dmesg | tail -15; tail -40 "$RUNNER_TEMP/emu.log"; exit 1; }
       - name: Release build opens on the phone
         timeout-minutes: 8
         run: |
@@ -142,6 +143,7 @@ jobs:
           D=$(pick '${{ matrix.pick }}'); echo "$D"
           xcodebuild build-for-testing -project ios/App/App.xcodeproj -scheme Check -destination "id=$D" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO | tail -15
           echo "DEVICE=$D" >> "$GITHUB_ENV"; mkdir -p shots
+          xcrun simctl bootstatus "$D" -b > /dev/null; xcrun simctl location "$D" set 24.71,46.68
           xcodebuild test-without-building -project ios/App/App.xcodeproj -scheme Check -destination "id=$D" -derivedDataPath dd -skip-testing:AppUITests/AppUITests/testFreshTap -resultBundlePath ${{ matrix.device }}.xcresult | tee shots/xcodebuild.log | grep -E "error:|Test Case|Executed|TEST EXECUTE"
       # The simulator has been running for a while by now, so a lost tap here would be the app's own fault
       - name: First tap after a fresh install, four times

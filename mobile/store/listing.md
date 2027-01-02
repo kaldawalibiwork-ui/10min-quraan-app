@@ -22,7 +22,10 @@
 
 أنت تحدد وقتك من ٥ إلى ٣٠ دقيقة، وأيامك في الأسبوع، وموعد التذكير. وللخط أربعة أحجام، وللقراءة ألوان نهارية وداكنة وليلية.
 
-٦٤ درسًا تغطي الفاتحة وجزء عمّ. تعمل الدروس بلا إنترنت، والتلاوة الصوتية تحتاج إليه. بلا إعلانات ولا تسجيل حساب.
+• تعرف مواقيت الصلاة واتجاه القبلة حيث كنت، ويُحسب ذلك في جوالك.
+• تعلّم غيرك: بطاقة قصيرة من القرآن تشاركها مع أهلك.
+
+٢٢٣ درسًا: الفاتحة، ومن سورة الزمر إلى سورة الناس. تعمل الدروس بلا إنترنت، والتلاوة الصوتية تحتاج إليه. بلا إعلانات ولا تسجيل حساب.
 
 القصص والمواعظ من صياغة التطبيق، وليست تفسيرًا ولا فتوى.
 
@@ -32,5 +35,7 @@
 • التصنيف: Education. البديل: Books & Reference.
 • جمع البيانات: لا (Google: "No data collected"، Apple: "Data Not Collected").
 • الميكروفون: تسجيل التلاوة داخل الدرس، لا يُحفظ ولا يُرسل.
+• الموقع: لمواقيت الصلاة والقبلة عند استعمال التطبيق. يُعالج في الجهاز ولا يُرسل، فلا يُعد جمعًا للبيانات. وهو في أندرويد تقريبي (`ACCESS_COARSE_LOCATION`).
+• الصور (الآيفون): إضافة بطاقة "علّمه" إلى الصور إذا اختار المستخدم حفظها. لا تُقرأ صوره.
 • سياسة الخصوصية: رابط صفحة `privacy.html` بعد نشرها مع الموقع.
-• ملاحظة لمراجع Apple: The app is fully usable offline without an account. Native features: 64 bundled lessons, daily local reminders that skip completed days, on-device recitation recording, and progress kept in device storage.
+• ملاحظة لمراجع Apple: The app is fully usable offline without an account. Native features: 223 bundled lessons, daily local reminders that skip completed days, on-device prayer times and qibla compass, on-device recitation recording, and progress kept in device storage.

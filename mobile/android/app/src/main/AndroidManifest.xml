@@ -24,6 +24,15 @@
             </intent-filter>
 
         </activity>
+
+        <!-- بطاقات "علّمه" وحدها، ولمن يختاره المستخدم في نافذة المشاركة -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.cards"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/cards" />
+        </provider>
     </application>
 
     <!-- Permissions -->
@@ -33,6 +42,10 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <!-- مواقيت الصلاة والقبلة: موقع تقريبي يُحسب به في الجهاز ولا يُرسل -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-feature android:name="android.hardware.location" android:required="false" />
+    <uses-feature android:name="android.hardware.sensor.compass" android:required="false" />
     <!-- التذكير اليومي لا يحتاج إلى الدقيقة نفسها -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
 </manifest>

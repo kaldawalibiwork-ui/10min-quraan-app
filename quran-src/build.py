@@ -2,7 +2,7 @@
 """يبني quran.html من مصادر منشورة، ويفشل إن لم يطابق أي اقتباس أصله حرفيًا.
 
 الاستعمال:  python3 build.py <مجلد فارغ لتنزيل الحزم>
-المدخلات:   lessons.txt (المنهج) + template.html (الواجهة)
+المدخلات:   lessons.txt (المنهج) + template.html (الواجهة) + city.js (مدينة النور) + allim.js و dars.txt (علّمه)
 """
 import base64, gzip, io, json, os, re, sqlite3, subprocess, sys, tarfile
 
@@ -383,6 +383,8 @@ def main():
         ('i61', 'جندب بن عبد الله', 'كنا مع النبي', None),
         ('b6464', 'عائشة', 'سددوا وقاربوا', None),
         ('b5027', 'عثمان بن عفان', 'خيركم من تعلم', 'وعلمه'))]
+    from allim import bank
+    cards = bank(T, H, skel, find_plain, grade, errors)
     if errors:
         print('\n'.join(errors))
         sys.exit(f'فشل البناء: {len(errors)} خطأ')
@@ -397,7 +399,16 @@ def main():
             print('  ', ' | '.join(f"{l['v'][i].split()[j]} = {g}" for i, j, g, *_ in l['g']))
             for h in l['h']:
                 print('  ', h['r'], h['c'], h['t'][:4000 if len(h['t']) < 600 else 300])
+    js = lambda x: json.dumps(x, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
     html = open(os.path.join(HERE, 'template.html'), encoding='utf-8').read()
+    for tag, f in {'/*CITY*/': 'city.js', '/*ALLIM*/': 'allim.js'}.items():
+        assert html.count(tag) == 1, tag
+        html = html.replace(tag, open(os.path.join(HERE, f), encoding='utf-8').read())
+    html = html.replace('/*FAIDA*/[]', js(cards))
+    html = html.replace('/*SHIAR*/', base64.b64encode(open(os.path.join(HERE, 'shiar.png'), 'rb').read()).decode())
+    covers = re.search(r"MPC='([^']+)'", html)[1].split()       # لوحة لكل سورة من السور الـ١١٤
+    assert len(covers) == 114 and set(covers) <= set(photos), set(covers) - set(photos)
+    used |= set(covers)
     used |= {k for k in photos if f"'{k}'" in html}
     data['alt'] = {k: photos[k] for k in sorted(used)}
     print('صور غير مستعملة:', set(photos) - used or 'لا شيء')
@@ -406,7 +417,7 @@ def main():
     css = lambda one: '\n'.join(f'.p-{k}{{background-image:url({f"data:image/webp;base64,{webp(k)}" if one else f"{PICS}/{k}.webp"})}}' for k in sorted(used))
     font = lambda key, rel: base64.b64encode(open(path(key, rel), 'rb').read()).decode()
     for tag, val in {
-        '/*DATA*/': json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c'),
+        '/*DATA*/': js(data),
         '/*PHOTOS*/': css(False),
         '/*F_QURAN*/': font('f_quran', 'files/amiri-quran-arabic-400-normal.woff2'),
         '/*F_TEXT*/': font('f_text', 'files/amiri-arabic-400-normal.woff2'),

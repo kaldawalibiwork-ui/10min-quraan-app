@@ -40,7 +40,7 @@ final class AppUITests: XCTestCase {
 
     func allow() {
         let sb = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        let ok = sb.alerts.buttons.matching(NSPredicate(format: "label IN %@", ["Allow", "OK", "السماح", "سماح", "موافق", "حسنًا"])).firstMatch
+        let ok = sb.alerts.buttons.matching(NSPredicate(format: "label IN %@", ["Allow While Using App", "السماح أثناء استخدام التطبيق", "Allow", "OK", "السماح", "سماح", "موافق", "حسنًا"])).firstMatch
         if ok.waitForExistence(timeout: 10) { ok.tap() }
     }
 
@@ -83,6 +83,18 @@ final class AppUITests: XCTestCase {
         XCTAssertFalse(banner("notifications", 3), "وصل أكثر من تذكير")
         sleep(6)
         if !web.staticTexts["وقت التذكير"].exists { tap("الإعدادات") }
+    }
+
+    /// موقع الجهاز بإذن النظام الحقيقي، ثم المواقيت. والمحاكي بلا بوصلة، فيظهر الاتجاه مكتوبًا
+    func testPrayer() {
+        app.launch()
+        XCTAssertTrue(web.buttons.matching(NSPredicate(format: "label CONTAINS %@ OR label CONTAINS %@ OR label CONTAINS %@", "ابدأ أول درس", "ابدأ الدرس", "أكمل الدرس")).firstMatch.waitForExistence(timeout: 60))
+        pageVisible()
+        if button("ابدأ أول درس").exists { tap("ابدأ أول درس") }
+        tap("الصلاة")
+        if button("حدّد موقعي").waitForExistence(timeout: 5) { tap("حدّد موقعي"); allow() }
+        XCTAssertTrue(web.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "الصلاة القادمة")).firstMatch.waitForExistence(timeout: 40), app.debugDescription)
+        sleep(1); shot("8-prayer")
     }
 
     /// اللمسة الأولى بعد كل فتح يجب أن تستجيب. نعد اللمسات حتى الاستجابة في خمس مرات فتح
@@ -154,6 +166,6 @@ final class AppUITests: XCTestCase {
         app.terminate(); app.launch()
         XCTAssertTrue(button("أكمل الدرس").waitForExistence(timeout: 60), "ضاع التقدم بعد إعادة الفتح")
         pageVisible(); shot("6-resumed")
-        for (i, t) in ["الدروس", "السور", "المراجعة", "رحلتي"].enumerated() { tap(t); sleep(1); shot("7-\(i)") }
+        for (i, t) in ["الدروس", "السور", "الصلاة", "علّمه", "رحلتي"].enumerated() { tap(t); sleep(1); shot("7-\(i)") }
     }
 }

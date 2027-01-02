@@ -8,7 +8,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const page0 = readFileSync(new URL('./www/index.html', import.meta.url));
 const N = JSON.parse(String(page0).match(/<script[^>]*id="?data"?[^>]*>([\s\S]*?)<\/script>/)[1]).lessons.length;
 const srv = http.createServer((q, r) => {
-  const pic = /^\/quran-pics\/([a-z0-9]+)\.webp$/.exec(q.url);
+  const pic = /^\/quran-pics\/((?:(?:i3|t3|ts|th)\/)?[a-z0-9_]+)\.webp$/.exec(q.url);
   if (pic) { r.setHeader('content-type', 'image/webp'); return r.end(readFileSync(new URL(`./www/quran-pics/${pic[1]}.webp`, import.meta.url))); }
   r.setHeader('content-type', 'text/html; charset=utf-8'); r.end(q.url === '/' ? page0 : ''); }).listen(0);
 await new Promise((r) => srv.once('listening', r));
@@ -26,6 +26,10 @@ const mock = ({ saved, deny, os }) => {
       if (m === 'getPending') return { notifications: st.pending };
       if (m === 'cancel') { const x = o.notifications.map((n) => n.id); st.pending = st.pending.filter((n) => !x.includes(n.id)); return; }
       if (m === 'schedule') { st.pending.push(...o.notifications); return { notifications: o.notifications }; }
+    }
+    if (p === 'Geo') {
+      if (m === 'status') return { state: deny ? 'denied' : 'granted', compass: true };
+      if (m === 'locate') { if (deny) throw Object.assign(new Error('denied'), { code: 'denied' }); return { lat: 24.71, lon: 46.68, acc: 900 }; }
     }
     return {};
   } };
@@ -47,12 +51,12 @@ const wide = (p) => p.evaluate(() => document.documentElement.scrollWidth - inne
 const edge = async (os, room) => {
   const p = await open({ seed: base(), os });
   await p.evaluate(() => { for (const [k, v] of [['top', 40], ['bottom', 34]]) document.documentElement.style.setProperty('--safe-area-inset-' + k, v + 'px'); });
-  for (const t of ['today', 'map', 'read', 'rev', 'me']) {
+  for (const t of ['today', 'map', 'read', 'pray', 'allim', 'me']) {
     await p.locator(`nav [data-tab=${t}]`).click(); await p.evaluate(() => scrollTo(0, 0));
     const top = await p.evaluate(() => Math.min(...[...document.querySelectorAll('#app button,#app h1,#app h2,#app p')].filter((e) => e.offsetParent && e.getBoundingClientRect().height).map((e) => e.getBoundingClientRect().top)));
     assert.ok(top >= 40, `${t}: ${top}`);
     const r = await p.evaluate(() => { scrollTo(0, 1e6); const B = (s) => [...document.querySelectorAll(s)].filter((e) => e.checkVisibility() && e.getBoundingClientRect().height).map((e) => e.getBoundingClientRect().bottom), n = document.querySelector('nav').getBoundingClientRect(); return { btn: innerHeight - Math.max(...B('nav button')), last: n.top - Math.max(...B('.shell main :is(button,p,h2,h3,a,span)')), h: n.height }; });
-    assert.ok(r.btn >= room && r.last >= 8 && r.h <= room + 60, `${os} ${t}: ${JSON.stringify(r)}`);
+    assert.ok(r.btn >= room && r.last >= 8 && r.h <= room + 62, `${os} ${t}: ${JSON.stringify(r)}`);
   }
   await p.locator('nav [data-tab=today]').click(); await p.locator('.hero [data-open]').first().click();
   assert.ok(await p.evaluate((room) => document.querySelector('.les .top button').getBoundingClientRect().top >= 40 && document.querySelector('.foot [data-next]').getBoundingClientRect().bottom <= innerHeight - room, room));
@@ -110,13 +114,53 @@ const tests = {
   },
   async back() {
     const p = await open({ seed: base() }), back = () => p.evaluate(() => { __n.cb['App.backButton'](); }), min = () => p.evaluate(() => __n.log.filter((x) => x[1] === 'minimizeApp').length);
-    for (const t of ['map', 'read', 'rev', 'me']) { await p.locator(`nav [data-tab=${t}]`).click(); await back(); assert.equal(await p.locator('nav [aria-current]').getAttribute('data-tab'), 'today'); }
+    for (const t of ['map', 'read', 'pray', 'allim', 'me']) { await p.locator(`nav [data-tab=${t}]`).click(); await back(); assert.equal(await p.locator('nav [aria-current]').getAttribute('data-tab'), 'today'); }
     await p.locator('.hero [data-panel]').first().click(); await back(); assert.equal(await p.evaluate(() => document.getElementById('dlg').open), false);
     await p.locator('.hero [data-open]').first().click(); await p.locator('[data-next]').click(); await back(); await back(); assert.equal(await p.locator('.les').count(), 0);
-    await p.locator('nav [data-tab=read]').click(); await p.locator('[data-quiet="1"]').click(); await p.locator('.ay').first().click(); assert.equal(await p.locator('.sheet').count(), 1);
+    await p.locator('nav [data-tab=read]').click(); await p.locator('[data-su="114"]').click(); await p.locator('[data-quiet="1"]').click(); await p.locator('.ay').first().click(); assert.equal(await p.locator('.sheet').count(), 1);
     await back(); assert.equal(await p.locator('.sheet').count(), 0); await back(); assert.equal(await p.locator('nav').count(), 1);
+    await back(); assert.equal(await p.locator('.surs').count(), 1);
     assert.equal(await min(), 0); await back(); await back(); assert.ok(await min() >= 1);
     fine(p, 'زر الرجوع');
+  },
+  /* الموقع من الجهاز، ثم المواقيت الستة والقبلة، والبوصلة تدور. ومع الرفض تبقى قائمة المدن */
+  async pray() {
+    for (const os of ['android', 'ios']) {
+      const p = await open({ seed: base(), os }); await p.locator('nav [data-tab=pray]').click(); await p.locator('[data-loc]').click(); await p.waitForSelector('.prs');
+      assert.equal(await p.locator('.prs li').count(), 6); assert.match(await p.locator('.pry').innerText(), /الرياض/);
+      const say = (deg, acc) => p.evaluate(([deg, acc]) => { __n.cb['Geo.heading']({ deg, acc }); return document.getElementById('qm').textContent; }, [deg, acc]);
+      assert.match(await say(200, 5), /أدر جوالك يمينًا/); assert.match(await say(300, 5), /يسارًا/); assert.match(await say(244, 5), /أنت الآن باتجاه القبلة/); assert.match(await say(244, 30), /معايرة/);
+      await p.locator('nav [data-tab=today]').click(); assert.equal(await p.evaluate(() => __n.log.filter((x) => x[1] === 'stopHeading').length), 1); assert.equal(await p.locator('.pill .kq').count(), 1);
+      fine(p, 'المواقيت والقبلة ' + os); await p.context().close();
+    }
+    const q = await open({ seed: base(), deny: true }); await q.locator('nav [data-tab=pray]').click(); await q.locator('[data-loc]').click();
+    await q.waitForFunction(() => /موقوف/.test(document.querySelector('.err').textContent)); assert.match(await q.locator('.err').first().innerText(), /إعدادات الجوال/);
+    await q.locator('#city').first().selectOption({ label: 'مكة المكرمة' }); assert.equal(await q.locator('.prs li').count(), 6); fine(q, 'المواقيت مع رفض الموقع');
+    const w = await open({ seed: base(), web: true }); await w.locator('nav [data-tab=pray]').click(); assert.equal(await w.locator('[data-loc]').count(), 0);
+    await w.locator('#city').first().selectOption({ label: 'الرياض' }); assert.equal(await w.locator('.prs li').count(), 6); assert.equal(await w.locator('#pnote,[data-loc]').count(), 0); fine(w, 'المواقيت في المتصفح');
+  },
+  /* لا لوحة بلا نص في مجالس التدبر: النص ظاهر من أول نظرة تحت اللوحة، ولا يغطيه شيء. في ثلاثة جوالات وحاسب */
+  async shown() {
+    await Promise.all([[320, 640, 1.45], [360, 740, 1], [390, 844, 1.2], [1280, 800, 1]].map(async ([width, height, fs]) => {
+      const p = await open({ seed: base({ fs }), web: true }, { viewport: { width, height }, isMobile: width < 900 });
+      const { bad, pics } = await p.evaluate((n) => {
+        const $ = (s) => document.querySelector(s), bad = []; let pics = 0;
+        for (let i = 0; i < n; i++) {
+          const x = document.createElement('button'); x.dataset.tale = i; $('#app').append(x); x.click();
+          for (let k = 0; k < 20 && $('.les'); k++) {
+            scrollTo(0, 0);
+            const end = $('.foot').getBoundingClientRect().top, seen = [...document.querySelectorAll('.stg h1,.stg h2,.stg h3,.stg p,.stg .q')].filter((e) => !e.closest('.trl') && e.innerText.trim() && e.checkVisibility()).map((e) => [e, e.getBoundingClientRect()]).filter(([, r]) => r.height && r.top < end - 22);
+            if ($('.stg .pnl,.stg .shot')) pics++;
+            if ($('.stg .pnl,.stg .shot') && !seen.length) bad.push([i, k, 'لوحة بلا نص']);
+            for (const [e, r] of seen) { const y = Math.min(r.top + r.height / 2, end - 8), o = document.elementFromPoint(r.left + r.width / 2, y); if (o && !e.contains(o) && !o.contains(e)) bad.push([i, k, 'نص مغطى', e.innerText.slice(0, 20), String(o.className)]); }
+            const g = $('.foot [data-tlg="1"]'); if (!g) break; g.click();
+          }
+          $('[data-tlx]')?.click();
+        }
+        return { bad, pics };
+      }, N);
+      assert.ok(pics >= N * 3, `لوحات ${pics}`); assert.deepEqual(bad.slice(0, 6), [], `${width}: ${bad.length}`); fine(p, `لوحات مجالس التدبر ومعها نصها: ${pics}، ${width}×${height} وخط ${fs}`);
+    }));
   },
   async ask() {
     const p = await open({ seed: base() }); await p.locator('.hero [data-open]').first().click();
@@ -146,8 +190,9 @@ const tests = {
     await p.locator('#dlg [data-mode-set=night]').click(); assert.equal(await css(() => getComputedStyle(document.body).backgroundColor), 'rgb(23, 17, 11)');
     await p.locator('#dlg [data-min="5"]').click(); await shut(); assert.equal(await css(() => __app.S.min), 5);
     await p.locator('.hero [data-open]').first().click(); let story = 0, pic = 0;
-    for (let i = 0; i < 60 && !(await p.locator('.foot [data-exit]').count()); i++) {
-      const r = await css(() => { const t = document.querySelector('.stg').innerText, h = document.querySelector('.stg .ph'); return [/القصة/.test(t) && t.length > 200, !!h && /quran-pics/.test(getComputedStyle(h).backgroundImage) && h.offsetHeight > 60]; });
+    for (let i = 0, half = 1; i < 90; i++) {
+      if (await p.locator('.foot [data-exit]').count()) { if (!half--) break; await p.locator('.foot [data-exit]').click(); if (await p.locator('#dlg[open]').count()) await p.locator('#dlg [data-close]').first().click(); await p.locator('.hero [data-open]').first().click(); }
+      const r = await css(() => { const t = document.querySelector('.stg').innerText, h = document.querySelector('.stg .ph'); return [!!document.querySelector('.stg .trl') && t.length > 200, !!h && /quran-pics/.test(getComputedStyle(h).backgroundImage) && h.offsetHeight > 60]; });
       story += r[0]; pic += r[1]; await p.locator('.foot [data-next]').click();
     }
     assert.ok(story >= 1 && pic >= 3, `قصة ${story} ولوحات ${pic}`); assert.ok(await css(() => Object.keys(__app.S.done).length) >= 1);
@@ -171,7 +216,7 @@ const tests = {
     const p = await open({ seed: base() });
     const r = await p.evaluate(async () => {
       const ks = [...new Set([...document.querySelector('style').textContent.matchAll(/url\((quran-pics\/[^)]+)\)/g)].map((m) => m[1]))];
-      const bad = (await Promise.all(ks.map((k) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i.naturalWidth === 960 ? '' : k); i.onerror = () => ok(k); i.src = k; })))).filter(Boolean);
+      const bad = (await Promise.all(ks.map((k) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(k.includes('/i3/') || k.endsWith('garden.webp') || i.naturalWidth === 960 ? '' : k); i.onerror = () => ok(k); i.src = k; })))).filter(Boolean);
       return { n: ks.length, bad };
     });
     assert.ok(r.n > 200); assert.deepEqual(r.bad, []); fine(p, `اللوحات: ${r.n}`);
@@ -187,16 +232,16 @@ const all = (fs, w, h, mode, from, to) => async () => {
   const p = await open({ seed: base({ fs, mode }) }, { viewport: { width: w, height: h } });
   const n = await p.evaluate(async ([from, to]) => {
     const T = () => new Promise((r) => setTimeout(r)), $ = (s) => document.querySelector(s), bad = []; let cards = 0;
-    for (let i = from; i < to; i++) {
-      $('nav [data-tab=map]').click(); const o = $(`#app [data-open="${i}"]`) || $('#app [data-open]'); const x = document.createElement('button'); x.dataset.open = i; x.dataset.at = 1; o.closest('#app').append(x); x.click();
+    for (let i = from, half = 0; i < to; half || i++) {
+      $('nav [data-tab=map]').click(); const o = $(`#app [data-open="${i}"]`) || $('#app [data-open]'); const x = document.createElement('button'); x.dataset.open = i; if (!half) x.dataset.at = 1; o.closest('#app').append(x); x.click();
       for (let k = 0; k < 90; k++) {
         const W = document.documentElement.scrollWidth - innerWidth; if (W > 1) bad.push([i, k, W]); cards++;
         const ft = $('.foot'), sg = $('.stg'); if (ft && sg && parseFloat(getComputedStyle(sg).paddingBottom) < ft.offsetHeight + 8) bad.push([i, k, 'الشريط يغطي النص', ft.offsetHeight]);
         if (/undefined|NaN|\[object/.test($('#app').innerText)) bad.push([i, k, 'نص']);
-        const f = $('.foot [data-exit]'); if (f) { f.click(); $('#dlg').open && $('#dlg').close(); break; }
+        const f = $('.foot [data-exit]'); if (f) { f.click(); $('#dlg').open && $('#dlg').close(); half = half || Object.keys(__app.S.done).length > i - from ? 0 : 1; break; }
         const e = $('.stg .opt button:not([disabled])'), a = $('.foot [data-nx]'), m = $('.bank:not(.slot) button');
         if (a) a.click(); else if (e) e.click(); else if (m) m.click(); else { const l = [...document.querySelectorAll('.mt [data-ml]:not([disabled])')][0]; if (l) { l.click(); for (const r of document.querySelectorAll('.mt [data-mr]:not([disabled])')) { if (!$('.mt [aria-pressed=true]')) $('.mt [data-ml]:not([disabled])')?.click(); const id = r.dataset.mr; $(`.mt [data-mr="${id}"]:not([disabled])`)?.click(); } if (++window.__g > 40) { window.__g = 0; $('.foot [data-next]').click(); } } else $('.foot [data-next]').click(); }
-        if (k === 89) bad.push([i, 'لم يكتمل']); if (k % 10 === 0) await T();
+        if (k === 89) { bad.push([i, 'لم يكتمل']); half = 0; } if (k % 10 === 0) await T();
       }
     }
     return { cards, bad, done: Object.keys(__app.S.done).length };

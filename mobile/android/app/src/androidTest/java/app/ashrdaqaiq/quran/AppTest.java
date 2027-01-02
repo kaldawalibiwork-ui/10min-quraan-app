@@ -26,8 +26,8 @@ public class AppTest {
 
     @Rule
     public GrantPermissionRule perms = Build.VERSION.SDK_INT >= 33
-        ? GrantPermissionRule.grant(Manifest.permission.POST_NOTIFICATIONS, Manifest.permission.RECORD_AUDIO)
-        : GrantPermissionRule.grant(Manifest.permission.RECORD_AUDIO);
+        ? GrantPermissionRule.grant(Manifest.permission.POST_NOTIFICATIONS, Manifest.permission.RECORD_AUDIO, Manifest.permission.ACCESS_COARSE_LOCATION)
+        : GrantPermissionRule.grant(Manifest.permission.RECORD_AUDIO, Manifest.permission.ACCESS_COARSE_LOCATION);
 
     private ActivityScenario<MainActivity> app;
 
@@ -136,9 +136,23 @@ public class AppTest {
     }
 
     @Test
+    public void prayerTimesAndQibla() throws Exception {
+        js("document.querySelector('.hero [data-hello]').click()");
+        js("document.querySelector('nav [data-tab=pray]').click()");
+        /* يأتي الموقع من الجهاز نفسه، وقد ثبته سير العمل على الرياض */
+        js("document.querySelector('[data-loc]').click()");
+        until("document.querySelectorAll('.prs li').length===6", 30);
+        until("/الرياض/.test(document.querySelector('.pry').innerText)", 5);
+        /* نص البوصلة لا يتغير إلا حين يصل اتجاه من حساس الجهاز */
+        until("/أدر جوالك|أنت الآن باتجاه|تحتاج معايرة/.test(document.getElementById('qm').textContent)", 15);
+        js("document.querySelector('nav [data-tab=today]').click()");
+        until("!!document.querySelector('.pill .kq')", 5);
+    }
+
+    @Test
     public void layoutStaysInsideTheScreen() throws Exception {
         js("document.querySelector('.hero [data-hello]').click()");
-        for (String t : new String[] { "map", "read", "rev", "me", "today" }) {
+        for (String t : new String[] { "map", "read", "pray", "allim", "me", "today" }) {
             js("document.querySelector('nav [data-tab=" + t + "]').click()");
             Thread.sleep(300);
             assertEquals(t, "true", js("document.documentElement.scrollWidth<=innerWidth+1"));

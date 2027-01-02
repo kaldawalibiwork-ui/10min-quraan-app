@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import http from 'node:http';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const root = new URL('../', import.meta.url), PWN = `"'\`><x-pwn></x-pwn><img src=x onerror=window.__pwn=1><script>window.__pwn=1</script>`;
-const srv = http.createServer((q, r) => { if (/^\/quran-pics\/[a-z0-9]+\.webp$/.test(q.url)) { r.writeHead(200, { 'content-type': 'image/webp' }); return r.end(readFileSync(new URL('.' + q.url, root))); } const f = new URL('.' + q.url.split('?')[0], root), y = /^\/(quran)\.html$/.test(q.url.split('?')[0]) && existsSync(f); r.writeHead(y ? 200 : 404, { 'content-type': 'text/html; charset=utf-8' }); r.end(y ? readFileSync(f) : ''); }).listen(0); await new Promise((r) => srv.once('listening', r));
+const srv = http.createServer((q, r) => { if (/^\/quran-pics\/((?:(?:i3|t3|ts|th)\/)?[a-z0-9_]+)\.webp$/.test(q.url)) { r.writeHead(200, { 'content-type': 'image/webp' }); return r.end(readFileSync(new URL('.' + q.url, root))); } const f = new URL('.' + q.url.split('?')[0], root), y = /^\/(quran)\.html$/.test(q.url.split('?')[0]) && existsSync(f); r.writeHead(y ? 200 : 404, { 'content-type': 'text/html; charset=utf-8' }); r.end(y ? readFileSync(f) : ''); }).listen(0); await new Promise((r) => srv.once('listening', r));
 const B = `http://localhost:${srv.address().port}/`, b = await chromium.launch(), res = [];
 const ok = (name, pass, got = '') => { res.push(!!pass); console.log((pass ? '  ok   ' : '  HOLE ') + name + (pass ? '' : '   -> ' + String(got).slice(0, 300))); };
 async function open(path, init, arg) {
