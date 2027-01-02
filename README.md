@@ -21,7 +21,8 @@
 | [docs/PUBLISH.md](docs/PUBLISH.md) | نشر الموقع لعدد كبير من الزوار |
 | `security/` و `tools/` | فحوص الأمان. القواعد في [CLAUDE.md](CLAUDE.md) |
 | [docs/SESSIONS.md](docs/SESSIONS.md) | تقسيم العمل بين الجلستين، وما رُفع وما بقي |
-| `docs/lajna/` | ملاحظات لجنة المراجعة |
+| [docs/LAJNA.md](docs/LAJNA.md) | اللجنة الشرعية واللجنة العليا وعضو القارئ، والمصادر المقبولة |
+| `docs/lajna/` | ملاحظات اللجان وقراراتها، وسجل الاعتماد |
 | `quran-src/video/hub/` | صفحة تجمع المقاطع كلها. والمقاطع نفسها بجودتها الكاملة في فرع `media` |
 | `docs/` | [سجل النقل](docs/MIGRATION.md) من المستودع السابق |
 

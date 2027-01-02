@@ -24,9 +24,10 @@ PKGS = {
 GRADE = {   # درجات من الموسوعة الحديثية، الدرر السنية
     'd5055': 'صححه الألباني',
     'd1657': 'إسناده حسن عند الألباني',
-    't3309': 'ذكر الترمذي اختلاف الرواة في إسناده',
+    't3309': 'صحّح إسناده الألباني، وذكر الترمذي اختلاف الرواة فيه',
     'i2223': 'صحّح إسناده ابن حجر، وحسّنه الألباني',
     'i2063': 'صححه الألباني',
+    'i61': 'صححه الألباني',
 }
 PICS = 'quran-pics'     # مجلد اللوحات بالنسبة إلى quran.html
 errors = []
@@ -132,11 +133,21 @@ def hadiths():
 
 def clean_hadith(t):
     t = re.sub(r'\s+([.،])', r'\1', t)
+    t = re.sub(r'(يَرَاهُ النَّاسُ) (مَنْ غَشَّ)', r'\1، \2', t)      # وقف يمنع وصل الجملتين
     t = re.sub(r'\{\s*', '﴿', t)
     t = re.sub(r'\(\s*', '﴿', t)
     t = re.sub(r'\s*\)', '﴾', t)
     t = re.sub(r'\s*\}', '﴾', t)
     t = re.sub(r'"\s*([^"]*?)\s*"', r'"\1"', t)
+    if '﴾' in t and '﴿' not in t:
+        t = t.replace('﴾', '')
+    t = re.sub('وَجَل [\u064e\u0651]{2}', 'وَجَلَّ', t)
+    # حركات ساقطة في النسخة الرقمية من أوائل آيات داخل أحاديث الترمذي. الحركات وحدها تتغير
+    for x, y in (('إذَا', 'إِذَا'), ('﴿قلْ', '﴿قُلْ'), ('﴿ثم ', '﴿ثُمَّ '), ('﴿كلا', '﴿كَلا'), ('﴿عبَ', '﴿عَبَ'),
+                 ('﴿سب', '﴿سَب'), ('﴿يا ', '﴿يَا '), ('﴿ما ', '﴿مَا ')):
+        t = t.replace(x, y)
+    if re.search(r'﴿(?!ق |الم )[بتثجحخدذرزسشصضطظعغفقكمنهوي][^\u064b-\u0652]', t):
+        raise SystemExit('آية ناقصة الضبط في حديث: ' + re.search('﴿.{0,40}', t)[0])
     return re.sub(r'\s+', ' ', t).strip(' .') + '.'
 
 
@@ -170,6 +181,17 @@ def cut_hadith(H, second, ref, start, end, where):
         return clean_hadith(body), cut
     errors.append(f'{where}: لم يوجد {ref} يبدأ بـ "{start}"')
     return '', False
+
+
+def grade(H, ref):
+    """حكم الحديث من خارج الصحيحين: من GRADE، أو حكم الترمذي بلفظه من جامعه."""
+    g = GRADE.get(ref, '')
+    if ref[0] == 't' and not g:
+        m = [m[0] for t in H.get(('t', ref[1:]), []) for m in [re.search('حديث(?: (?:حسن|صحيح|غريب))+', plain(t))] if m]
+        g = f'قال الترمذي: {m[0]}' if m else 'رجّح الترمذي أنه مرسل'
+    if ref[0] in 'di' and not g:
+        errors.append(f'{ref} بلا درجة')
+    return g
 
 
 def best_word(word, words):
@@ -224,6 +246,8 @@ def main():
             p = [x.strip() for x in rest.split('|')]
             text, cut = cut_hadith(H, second, p[0], p[3], p[4] if len(p) > 4 else None, cur['t'])
             cur['h'].append(dict(r=p[0], k=p[1], n=p[2], t=text, c=int(cut)))
+            if g := grade(H, p[0]):
+                cur['h'][-1]['g'] = g
         elif kind == 'G':
             words = [(i, j, w) for i, v in enumerate(cur['v']) for j, w in enumerate(v.split())]
             for g in rest.split(' ; '):
@@ -288,16 +312,14 @@ def main():
             v = [p[0]]
             if len(p) > 1:
                 text, cut = cut_hadith(H, second, p[1], p[2], p[3] if len(p) > 3 else None, f'نزول {head}')
-                g = GRADE.get(p[1], '')
-                if p[1][0] == 't' and not g:
-                    m = [m[0] for t in H.get(('t', p[1][1:]), []) for m in [re.search('حديث(?: (?:حسن|صحيح|غريب))+', plain(t))] if m]
-                    g = f'قال الترمذي: {m[0]}' if m else 'رجّح الترمذي أنه مرسل'
-                if p[1][0] in 'di' and not g:
-                    errors.append(f'نزول {head}: {p[1]} بلا درجة')
-                v += [p[1], text, int(cut), g]
+                v += [p[1], text, int(cut), grade(H, p[1])]
             d[row[0]] = v
         if row_missing := {'م', 'س', 'ف'} - set(d):
             errors.append(f'نزول {head}: ينقصه {row_missing}')
+        # شارة "مكية" و"مدنية" في القالب تؤخذ من أول الجملة، فلا بد أن توافق بيان السورة
+        want = 'بمكة|أولها بمكة' if names[s][1] == 'Meccan' else 'بالمدينة|بعد الهجرة'
+        if (s, *a) != (96,) and not re.match(f'نزلت? (?:{want})|اختلف', d['م'][0]):    # العلق لها شارة خاصة
+            errors.append(f'نزول {head}: "{d["م"][0][:30]}" لا يوافق أن السورة {names[s][1]}')
         nz[s, a[0] if a else 0] = d
     for l in lessons:
         d = nz.get((l['s'], l['a'])) or nz.get((l['s'], 0))
@@ -345,7 +367,7 @@ def main():
     want = [(s, a) for (s, a) in T if live(s)]
     if sorted(want) != sorted(seen):
         errors.append(f'تغطية ناقصة أو مكررة: {set(want) ^ set(seen)}')
-    how = [dict(zip('tc', cut_hadith(H, second, r, st, en, 'المنهج'))) | dict(r=r, n=n) for r, n, st, en in (
+    how = [dict(zip('tc', cut_hadith(H, second, r, st, en, 'المنهج'))) | dict(r=r, n=n) | ({'g': GRADE[r]} if r in GRADE else {}) for r, n, st, en in (
         ('i61', 'جندب بن عبد الله', 'كنا مع النبي', None),
         ('b6464', 'عائشة', 'سددوا وقاربوا', None),
         ('b5027', 'عثمان بن عفان', 'خيركم من تعلم', 'وعلمه'))]
