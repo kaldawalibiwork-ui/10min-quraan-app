@@ -1,0 +1,76 @@
+import AppKit
+let dir="/private/tmp/claude-501/s/476268229328/scratchpad/v3/"
+struct Sp{var ramp:[Int],bark:[Int],cl:[(Float,Float,Float)],th:Float,tw:Float,dl:Float,dw:Float,fruit:[Int]=[],fr:Float=0,nf:Int=0,fy:Float=1,open:Float=1,lean:Float=0}
+// cl: كتل الورق (س، ص، نصف القطر) بوحدة الشجرة
+let SP:[Int:Sp]=[
+1:Sp(ramp:[0x2f3f33,0x4a5d45,0x6f8262,0x98a884,0xc6cfac],bark:[0x4b3d33,0x7d6a58,0xb7a389],cl:[(-0.42,0.88,0.27),(0.40,0.90,0.28),(-0.02,1.02,0.30),(-0.56,1.10,0.24),(0.56,1.14,0.23),(-0.24,1.27,0.28),(0.24,1.30,0.28),(0,1.46,0.21)],th:0.62,tw:0.15,dl:21,dw:6,fruit:[0x35303f,0x5c4a68,0x9d8bb0],fr:0.022,nf:34,fy:1.3,lean:0.06),
+2:Sp(ramp:[0x1f3b26,0x2f5a31,0x4c7f3b,0x7da64c,0xb9cd73],bark:[0x49342a,0x7a5a45,0xb18f6e],cl:[(-0.38,0.86,0.27),(0.38,0.84,0.27),(0,0.98,0.32),(-0.44,1.14,0.24),(0.44,1.12,0.25),(-0.08,1.32,0.28),(0.2,1.28,0.24)],th:0.55,tw:0.09,dl:17,dw:7.5,fruit:[0x7d1f1c,0xc23a2a,0xf0916a],fr:0.052,nf:12),
+3:Sp(ramp:[0x20402f,0x34603d,0x558547,0x86ac58,0xbfd180],bark:[0x554c43,0x8c7f70,0xc2b49f],cl:[(-0.46,0.80,0.28),(0.46,0.82,0.28),(0,0.94,0.33),(-0.54,1.08,0.24),(0.52,1.10,0.25),(-0.16,1.24,0.30),(0.2,1.26,0.27)],th:0.46,tw:0.12,dl:25,dw:15,fruit:[0x3a2342,0x6a4170,0xb58bb4],fr:0.044,nf:16,fy:1.2),
+5:Sp(ramp:[0x2c4427,0x466532,0x6d8b3f,0x9cb155,0xcfd487],bark:[0x44352a,0x735b45,0xa98c6b],cl:[(-0.60,0.82,0.25),(0.58,0.80,0.25),(-0.28,0.96,0.30),(0.28,0.98,0.30),(-0.56,1.10,0.25),(0.56,1.12,0.25),(-0.18,1.28,0.28),(0.2,1.30,0.27),(0,1.46,0.19)],th:0.6,tw:0.13,dl:14,dw:7,fruit:[0x8a4f1d,0xc98a34,0xf0cd7d],fr:0.021,nf:40),
+7:Sp(ramp:[0x17382a,0x235436,0x367440,0x629a4a,0xa5c566],bark:[0x44342a,0x70563f,0xa88863],cl:[(-0.34,0.84,0.28),(0.34,0.84,0.28),(0,0.92,0.32),(-0.44,1.10,0.27),(0.44,1.10,0.27),(0,1.18,0.33),(-0.22,1.38,0.25),(0.22,1.38,0.25),(0,1.48,0.2)],th:0.55,tw:0.10,dl:16,dw:8.5,fruit:[0xb5500f,0xee8a1c,0xffcf6b],fr:0.043,nf:22),
+8:Sp(ramp:[0x8d6277,0xb98399,0xe0abb8,0xf5d3d5,0xfff4ec],bark:[0x3e2f2b,0x694f45,0xa3836e],cl:[(-0.50,0.92,0.23),(0.50,0.94,0.23),(-0.18,1.02,0.25),(0.2,1.04,0.25),(-0.50,1.20,0.21),(0.48,1.22,0.21),(-0.12,1.32,0.26),(0.2,1.38,0.22)],th:0.62,tw:0.10,dl:10,dw:8,open:0.95,lean:-0.04),
+10:Sp(ramp:[0x213f27,0x365f30,0x568440,0x89a94f,0xc3cf7c],bark:[0x46362c,0x77604c,0xac9272],cl:[(-0.48,0.86,0.27),(0.48,0.86,0.27),(0,0.94,0.31),(-0.48,1.12,0.25),(0.48,1.12,0.25),(-0.18,1.28,0.28),(0.2,1.28,0.27),(0,1.44,0.2)],th:0.55,tw:0.11,dl:16,dw:8.5,fruit:[0x7c1a1c,0xc9302a,0xf59a72],fr:0.04,nf:20),
+11:Sp(ramp:[0x24472a,0x3c6d33,0x62943f,0x97b850,0xd0da83],bark:[0x4c3d2d,0x7e6749,0xb39b72],cl:[(-0.28,0.84,0.26),(0.28,0.84,0.26),(0,0.98,0.30),(-0.36,1.10,0.26),(0.36,1.12,0.26),(-0.12,1.32,0.27),(0.16,1.36,0.26),(0,1.54,0.2)],th:0.52,tw:0.085,dl:17,dw:8,fruit:[0xb98a14,0xf0c92f,0xfff0a0],fr:0.035,nf:20,fy:1.3)]
+let N=880
+func paint(_ k:Int,_ g:Float,soil:Bool=true)->Canvas{let cv=Canvas(N,N);var r=Rn(k*101+7);let U=Float(N)*0.5;let bx=Float(N)/2,by=Float(N)*0.925
+ func M(_ x:Float,_ y:Float)->P2{P2(bx+x*U,by-y*U)};var sd=k*1000
+ func S()->Int{sd+=1;return sd}
+ // تراب وعشب
+ if soil{let br=[cx(0x35231a),cx(0x513525),cx(0x74503a),cx(0x9c7350)];var q=Rn(5);for i in 0..<330{let an=q.r(0,6.283),rr=q.u().squareRoot();let x=cos(an)*rr*0.42,y=sin(an)*rr*0.105;let L=0.5+0.38*(-cos(an)*rr)*0.5+0.3*sin(an)*rr+q.r(-0.25,0.25)-(rr<0.35 ? 0.2:0);cv.dab(M(x,y+0.02),q.r(-0.25,0.25),q.r(26,58),q.r(9,17),ramp(br,L),seed:i+9000)}
+  let gr=[cx(0x2f5130),cx(0x4f7a3a),cx(0x86a54c),cx(0xbccb78)];for i in 0..<230{let an=q.r(0,6.283);let rr=q.r(0.93,1.12);let x=cos(an)*0.44*rr,y=sin(an)*0.112*rr;let o=M(x,y+0.02);let ln=q.r(18,44);cv.stroke([o,o+P2(q.r(-5,5),-ln*0.55),o+P2(q.r(-15,15),-ln)],q.r(4,7.5),ramp(gr,q.u()*0.75+(y<0 ? 0.25:0)),dry:0.2,tip:0.8,seed:i+9500)}}
+ if g<=0{return cv}
+ let e=pow(g,0.75)
+ func leaf(_ o:P2,_ an:Float,_ l:Float,_ w:Float,_ rp:[C3],_ t:Float){let d=P2(cos(an),sin(an));let n=P2(-d.y,d.x);let e2=o+d*l;for j in 0..<5{let f=(Float(j)-2)/2;let m=o+d*l*0.45+n*(f*w*0.42);cv.stroke([o,m,e2],w*0.34,ramp(rp,t+f*0.22*(n.y<0 ? -1:1)),dry:0.1,tip:0.75,seed:S())};cv.stroke([o,o+d*l*0.5,o+d*l*0.92],2.6,ramp(rp,min(1,t+0.45)),op:0.8,tip:0.8,seed:S())}
+ if g<0.2{let rp=[cx(0x3d6b33),cx(0x5f9442),cx(0x95bd58),cx(0xd2e08e)];let h=(0.10+0.95*g);let top=M(0.012,h);cv.stroke([M(0,0.01),M(-0.012,h*0.5),top],11,cx(0x86a84f),dry:0,seed:S());cv.stroke([M(-0.008,0.01),M(-0.018,h*0.5),top+P2(-3,0)],4,cx(0xc9d98a),dry:0,seed:S())
+  let pairs=g<0.12 ? 1:2;for j in (0..<pairs).reversed(){let o=M(0.0,h*(1-Float(j)*0.42));let l=(62+240*g)*(j==0 ? 1:0.8);leaf(o,-0.45-Float(j)*0.1,l,l*0.46,rp,0.42);leaf(o,.pi+0.5+Float(j)*0.12,l*0.94,l*0.46,rp,0.62)};if pairs==2{leaf(top,-1.35,60,24,rp,0.8)};return cv}
+ func limb(_ a:P2,_ b:P2,_ c:P2,_ w0:Float,_ w1:Float,_ bk:[C3]){ // غصن: ظل ثم لون ثم نور
+  let n=14;for lay in 0..<5{let f=Float(lay)/4;let off=(0.36-0.72*f);var pts:[P2]=[];for i in 0...n{let t=Float(i)/Float(n);let p=a*(1-t)*(1-t)+b*(2*t*(1-t))+c*(t*t);let w=(w0+(w1-w0)*t);pts.append(p+P2(off*w+r.g()*w*0.05,0))};for i in stride(from:0,to:n-2,by:3){let t=Float(i)/Float(n);let w=(w0+(w1-w0)*t);cv.stroke(Array(pts[i...min(n,i+5)]),max(3,w*0.36),ramp(bk,0.02+f*0.86+r.r(-0.13,0.13)),dry:0.45,seed:S(),vary:0.18)}}}
+ func fruit(_ o:P2,_ rad:Float,_ f:[C3],_ fy:Float,crown:Bool=false){let q=rad;cv.ball(o,q,fy,f,seed:S());if crown{for a in[Float(1.1),1.57,2.05]{cv.stroke([o+P2(0,q*0.85),o+P2(cos(a)*q*0.7,q*0.85+sin(a)*q*0.65)],q*0.3,f[1],dry:0,tip:0.8,seed:S())}}}
+ let fg=max(0,min(1,(g-0.66)/0.34))
+ if let s=SP[k]{let rp=s.ramp.map(cx),bk=s.bark.map(cx);let ord=s.cl;let use=ord
+  let base=M(0,0.0),fork=M(s.lean*e,s.th*e)
+  // جذور ظاهرة
+  for x in[Float(-1),1,-0.4,0.5]{cv.stroke([M(x*s.tw*0.3*e,0.10*e),M(x*s.tw*0.75*e,0.02),M(x*s.tw*1.35*e,-0.015)],s.tw*U*0.42*e,ramp(bk,x<0 ? 0.55:0.12),dry:0.3,tip:0.7,seed:S())}
+  limb(base,M(-s.lean*0.8*e,s.th*0.5*e),fork,s.tw*U*1.25*e+5,s.tw*U*0.78*e+3,bk)
+  if k==1{limb(M(0.05*e,0.02),M(0.13*e,s.th*0.45*e),M(0.18*e,s.th*1.02*e),s.tw*U*0.8*e,s.tw*U*0.45*e,bk);cv.dab(M(0.03*e,s.th*0.42*e),1.5,52*e,13*e,bk[0],seed:S())}
+  for c in use{let en=M(c.0*e,(c.1+c.2*0.25)*e);let mid=M(c.0*0.38*e,(s.th+(c.1-s.th)*0.45)*e);limb(fork+P2(0,6),mid,en,s.tw*U*0.46*e+2,s.tw*U*0.12*e+1.5,bk)}
+  let ctr=P2(0,1.12);let B=max(0.62,e)
+  // أول طبقة: كتلة الظل الداكنة، ثم الكتل من الخلف إلى الأمام
+  struct Db{var o:P2;var a:Float;var l:Float;var w:Float;var t:Float};var all:[[Db]]=[];let order=use.enumerated().sorted{$0.element.1>$1.element.1}
+  for (ci,c) in order{var ds:[Db]=[];let nn=Int(Float(150)*c.2*c.2/0.0729*(0.35+0.65*e*e)*(13.0*13.0/(s.dl*s.dw*1.1)+0.45)*s.open*(k==8 ? 1.9:0.72))
+   for _ in 0..<nn{let an=r.r(0,6.283),q=pow(r.u(),0.55)*(r.u()<0.05 ? 1.1:1);let nx=cos(an)*q,ny=sin(an)*q;let nz=max(0,1-q*q).squareRoot();let x=c.0+nx*c.2*1.08,y=c.1+ny*c.2*0.92;let gl=((x-ctr.x)*(-0.42)+(y-ctr.y)*0.75)*0.55;let li=0.36+0.30*(nx*(-0.52)+ny*0.74+nz*0.22)+gl+r.g()*0.13;ds.append(Db(o:M(x*e,y*e),a:atan2(-ny,nx)+1.57+r.g()*1.1,l:s.dl*r.r(0.95,1.6)*B,w:s.dw*r.r(1.2,1.85)*B,t:li))}
+   ds.sort{$0.t<$1.t};all.append(ds);_=ci}
+  for(j,ds)in all.enumerated(){let c=order[j].element;if s.open>0.9{for _ in 0..<Int(46){let an=r.r(0,6.283),q=r.u().squareRoot()*0.86;cv.dab(M((c.0+cos(an)*q*c.2)*e,(c.1+sin(an)*q*c.2*0.9)*e),r.r(0,3.1),38*e*c.2/0.27,25*e*c.2/0.27,mix(ramp(rp,0.05),ramp(rp,0.36),0.5*r.u()+0.5*max(0,min(1,(c.1-0.8)*1.4))),seed:S())}}
+   for d in ds{cv.dab(d.o,d.a,d.l,d.w,ramp(rp,d.t),bend:r.r(-0.3,0.3),seed:S())}}
+  // لمسات نور أخيرة سميكة
+  for _ in 0..<Int(60*e*s.open){let c=use[Int(r.u()*Float(use.count))%use.count];let an=r.r(1.5,3.3),q=r.r(0.45,0.95);cv.dab(M((c.0+cos(an)*q*c.2)*e,(c.1+sin(an)*q*c.2*0.9)*e),r.r(0,3.1),s.dl*0.85*B,s.dw*0.9*B,ramp(rp,r.r(0.86,1)),seed:S(),thick:1.5)}
+  if fg>0&&s.nf>0{let f=s.fruit.map(cx);for i in 0..<s.nf{let c=use[i%use.count];let an=r.r(0,6.283),q=r.r(0.1,0.92);fruit(M((c.0+cos(an)*q*c.2)*e,(c.1+sin(an)*q*c.2*0.85-0.02)*e),s.fr*U*(0.4+0.6*fg),f,s.fy,crown:k==2)};for i in 0..<s.nf{let c=use[i%use.count];let an=r.r(0,6.283),q=r.r(0.2,0.95);cv.dab(M((c.0+cos(an)*q*c.2)*e,(c.1+sin(an)*q*c.2*0.85)*e),r.r(0,3.1),s.dl*B,s.dw*B,ramp(rp,r.r(0.3,0.8)),seed:S())}}
+ }else if k==0{let bk=[cx(0x3f2c21),cx(0x6d4f38),cx(0x9b7650),cx(0xcda979)];let H:Float=0.98*pow(g,1.25)+0.05
+  func tx(_ t:Float)->Float{0.07*sin(t*1.7)*g};let rows=Int(6+17*g);let tw:Float=0.078*(0.55+0.45*g)
+  for i in 0..<rows{let t=Float(i)/Float(rows);let y=H*t;for j in 0..<6{let f=Float(j)/5;let x=tx(t)+(f-0.5)*2*tw*(1-0.18*t);cv.stroke([M(x-0.02,y+0.035),M(x+0.004,y),M(x+0.03,y+0.045)],r.r(10,15)*(0.6+0.4*g),ramp(bk,0.95-f*0.85+r.r(-0.18,0.12)-(j%2==0 ? 0.06:0)),dry:0.3,tip:0.5,seed:S(),vary:0.18)}}
+  let top=P2(tx(1),H);let rp=[cx(0x1c3d2c),cx(0x2d5f3a),cx(0x4f8442),cx(0x8bac54),cx(0xccd683)];let L:Float=0.34+0.34*g
+  let nF=Int(13+15*g);var F:[(Float,Float)]=[];for i in 0..<nF{let t=(Float(i)+0.5)/Float(nF);F.append((-0.95+t*(3.1416+1.9),r.r(0.85,1.08)))}
+  let sh=F.enumerated().sorted{a,b in abs(sin(a.element.0))*1.0+Float(a.offset%3)*0.3<abs(sin(b.element.0))*1.0+Float(b.offset%3)*0.3}
+  if fg>0{for x in[Float(-0.085),0.075,-0.01]{let o=M(top.x,top.y-0.01),q=M(top.x+x,top.y-0.10);cv.stroke([o,(o+q)*0.5+P2(x*60,-6),q],6,cx(0xd29a3c),dry:0,seed:S());for i in 0..<Int(46*fg){let t=Float(i)/46;fruit(q+P2(r.r(-1,1)*24*(1-t*0.5),t*82-6),7.5,[cx(0x7a3714),cx(0xc56d22),cx(0xf4bd62)],1.2)}}}
+  for(fi,fv)in sh{let an=fv.0,l=L*fv.1;let lay=Float(fi%3)/2;var pts:[P2]=[];var p=top,d=P2(cos(an),sin(an));let n=16;for _ in 0...n{pts.append(p);p+=d*(l/Float(n));d.y-=0.075+0.02*abs(d.x);d/=len(d)}
+   let li:Float=0.26+lay*0.24+(d.x<0 ? 0.13:0)+0.16*sin(an);for i in 1..<n{let t=Float(i)/Float(n);let a=pts[i],tn=pts[i+1]-pts[i-1];let u=tn/len(tn);let ll=0.155*sin(min(1,t*1.25+0.2)*2.6)*(0.55+0.45*g);for sgn in[Float(1),-1]{var v=P2(-u.y,u.x)*sgn*0.75+u*0.85;v.y-=0.34+0.25*t;v/=len(v);for h in 0..<2{let o=a+u*Float(h)*l/Float(n)*0.5;let e1=o+v*ll*r.r(0.85,1.12);let up:Float=sgn*(u.x)>0 ? 0.12:-0.10;cv.stroke([M(o.x,o.y),M((o.x+e1.x)/2+u.x*0.012,(o.y+e1.y)/2+0.012),M(e1.x,e1.y)],r.r(5.5,8.5)*(0.7+0.3*g),ramp(rp,li+up+r.g()*0.13),dry:0.2,tip:0.8,seed:S())}}}
+   cv.stroke(pts.map{M($0.x,$0.y)},4.5,ramp(rp,min(1,li+0.38)),dry:0.3,tip:0.8,seed:S())}
+  for _ in 0..<14{let a=r.r(0.4,2.7);cv.stroke([M(top.x,top.y-0.03),M(top.x+cos(a)*0.07,top.y+sin(a)*0.07)],10,ramp(bk,r.r(0.3,0.9)),seed:S())}
+ }else if k==6{let bk=[cx(0x4e5a30),cx(0x7d8a45),cx(0xaeb465),cx(0xdcd899)];let H:Float=0.66*e;limb(M(0,0),M(-0.01,H*0.5),M(0.02,H),0.17*U*e,0.09*U*e,bk);for i in 0..<9{let y=H*Float(i)/9;cv.stroke([M(-0.07*e,y+0.02),M(0,y),M(0.06*e,y+0.02)],3.5,cx(0x6b5a35),op:0.5,seed:S())}
+  let rp=[cx(0x214a2c),cx(0x3a7238),cx(0x689a43),cx(0xa3bf56),cx(0xdee193)];let As:[Float]=[1.75,1.15,2.35,0.62,2.8,1.45,0.12,3.15,2.05,0.9];let nL=Int(5+5*g)
+  for i in 0..<nL{let an=As[i];let l=(0.46+0.46*g)*r.r(0.92,1.06);var p=P2(0.02,H-0.02),d=P2(cos(an),sin(an));var pts:[P2]=[];let n=26;for _ in 0...n{pts.append(p);p+=d*(l/Float(n));d.y-=0.052+0.028*abs(d.x);d/=len(d)};let W0:Float=0.125*(0.6+0.4*g);let li:Float=0.36+0.03*Float(i)+(cos(an)<0 ? 0.12:0)
+   for q in 3..<n{let t=Float(q)/Float(n);let wd=W0*pow(sin(min(1,(t-0.1)/0.9)*3.1416),0.5);let tn=pts[min(n,q+1)]-pts[q-1];let u=tn/len(tn);for sgn in[Float(1),-1]{var v=P2(-u.y,u.x)*sgn+u*0.45;v/=len(v);let o=pts[q],e1=o+v*wd*(r.u()<0.12 ? 0.62:1);let up:Float=(v.y>0 ? 0.16:-0.12);for h in 0..<2{let s=u*Float(h)*l/Float(n)*0.5;cv.stroke([M(o.x+s.x,o.y+s.y),M((o.x+e1.x)/2+s.x,(o.y+e1.y)/2+s.y+0.008),M(e1.x+s.x,e1.y+s.y)],r.r(13,18)*(0.65+0.35*g),ramp(rp,li+up+r.g()*0.09),dry:0.1,tip:0.3,seed:S())}}}
+   cv.stroke(pts.map{M($0.x,$0.y)},6,cx(0xe6e6a0),dry:0.2,tip:0.7,seed:S())}
+  if fg>0{let o=M(0.05,H-0.03);let q=M(0.17,H-0.19);cv.stroke([o,M(0.15,H-0.03),q],9,cx(0x7f8f3f),dry:0,seed:S());for row in 0..<4{for j in 0..<5{let b=q+P2(Float(j-2)*13,Float(row)*24*fg-6);cv.stroke([b,b+P2(Float(j-2)*3,-13),b+P2(Float(j-2)*5,-25*fg)],13*fg+2,ramp([cx(0xa77a14),cx(0xe9bd2c),cx(0xffec94)],0.75-Float(j)*0.13+r.r(-0.1,0.1)),dry:0,tip:0.5,seed:S())}};fruit(q+P2(3,102*fg),15,[cx(0x4b1b2a),cx(0x84384c),cx(0xc97f8a)],1.6)}
+ }else if k==9{let rp=[cx(0x142e2a),cx(0x20483a),cx(0x356948),cx(0x628f56),cx(0xa3b96f)];limb(M(0,0),M(0,0.06),M(0,0.2*e),0.06*U*e+3,0.05*U*e,[cx(0x44342a),cx(0x73583f),cx(0xa88660)]);let H:Float=1.66*e;let n=Int(500+1150*e*e);var ds:[(P2,Float,Float)]=[];for _ in 0..<n{let t=pow(r.u(),1.15);let wd=0.215*e*pow(1-t,0.6)*min(1,0.45+t*5)*(1+0.08*sin(t*21));let f=r.r(-1,1);let x=f*wd,y=0.07*e+t*(H-0.07*e);ds.append((P2(x,y),0.42-f*0.34+0.14*t+0.12*sin(t*26+f*3)+r.g()*0.15,f))};ds.sort{$0.1<$1.1};for d in ds{let l=r.r(18,34)*(0.6+0.4*e);let o=M(d.0.x,d.0.y);cv.stroke([o,o+P2(d.2*5,-l*0.55),o+P2(d.2*3,-l)],r.r(7,11)*(0.65+0.35*e),ramp(rp,d.1),dry:0.3,tip:0.75,seed:S())}
+ }else if k==4{let wd=[cx(0x4a3324),cx(0x7d5b3e),cx(0xb28a5d),cx(0xdcbd8c)];let H:Float=0.98;func beam(_ a:P2,_ b:P2,_ w:Float){for j in 0..<4{let f=Float(j)/3-0.5;let d=(b-a)/len(b-a);let n=P2(-d.y,d.x)*w*f*0.8;for s in 0..<3{let t0=Float(s)/3,t1=min(1,t0+0.42);cv.stroke([a+(b-a)*t0+n,a+(b-a)*((t0+t1)/2)+n+P2(r.g()*1.5,r.g()*1.5),a+(b-a)*t1+n],w*0.38,ramp(wd,0.5-(abs(d.y)>0.7 ? f*0.8:-f*0.8)*(-1)+r.r(-0.1,0.1)),dry:0.2,seed:S(),vary:0.16)}}}
+  for x in[Float(-0.56),0.56]{beam(M(x*0.86,0.14),M(x*0.86,H+0.05),17)};for x in[Float(-0.66),0.66]{beam(M(x,-0.02),M(x,H),25)};beam(M(-0.72,H+0.1),M(0.72,H+0.1),17);for i in 0..<7{let x = -0.62+Float(i)*0.207;beam(M(x*0.93,H+0.12),M(x*1.08,H-0.02),12)};beam(M(-0.82,H),M(0.82,H),24)
+  let vb=[cx(0x3b2a20),cx(0x6e513a),cx(0xa27e57)];let gr=min(1,(g-0.2)/0.35);limb(M(0,0),M(-0.10,H*0.5*gr),M(0.03,H*gr),30*g+8,14*g+5,vb);if gr>=1{for s in[Float(-1),1]{limb(M(0.03,H),M(s*0.3,H+0.13),M(s*0.68*min(1,(g-0.45)/0.4+0.2),H+0.04),14*g+3,5,vb)}}
+  let rp=[cx(0x21452a),cx(0x3d6e34),cx(0x6b9a42),cx(0xa3bf58),cx(0xdde291)];let cv2=max(0,(g-0.42)/0.58);var ds:[(P2,Float)]=[];for _ in 0..<Int(640*cv2){let x=r.g()*0.78*min(1,cv2+0.35),y=H+r.r(-0.10,0.20)*(1-abs(x)*0.35)-(r.u()<0.2 ? r.r(0,0.14):0);ds.append((P2(x,y),0.45+(y-H)*1.9-x*0.2+r.g()*0.18))};for _ in 0..<Int(70*g){let y=r.r(0.2,H*gr);ds.append((P2(-0.06+r.g()*0.1,y),r.r(0.3,0.85)))};ds.sort{$0.1<$1.1}
+  func vl(_ o:P2,_ t:Float){let s=r.r(0.8,1.15);let a=r.r(0,3.1);for q in -1...1{cv.dab(o+P2(Float(q)*7*s,abs(Float(q))*3),a+Float(q)*0.8,19*s,12*s,ramp(rp,t+r.g()*0.06),seed:S())}}
+  let half=ds.count*2/3;for d in ds[0..<half]{vl(M(d.0.x,d.0.y),d.1)}
+  if fg>0{for i in 0..<8{let x = -0.56+Float(i)*0.158+r.r(-0.02,0.02);let o=M(x,H-0.05-r.r(0,0.05));let f=i%3==1 ? [cx(0x6d7d28),cx(0xa9bb4a),cx(0xe9efa9)]:[cx(0x2d1937),cx(0x5d3568),cx(0xb089b8)];for j in 0..<Int(34*fg){let t=Float(j)/34;fruit(o+P2(r.r(-1,1)*23*(1-t*0.85),t*92),8.5,f,1)}}}
+  for d in ds[half...]{vl(M(d.0.x,d.0.y),d.1)}}
+ return cv}
+if CommandLine.arguments[1]=="t"{let G:[Float]=[0,0.1,0.18,0.3,0.45,0.6,0.75,0.88,1];let ks=CommandLine.arguments[2].split(separator:",").map{Int($0)!},fs=CommandLine.arguments[3].split(separator:",").map{Int($0)!};var J:[(Int,Int)]=[];for k in ks{for f in fs{J.append((k,f))}}
+ DispatchQueue.concurrentPerform(iterations:J.count){i in autoreleasepool{let(k,f)=J[i];paint(k,G[f]).out(dir+(f==0 ? "tr/s.png":"tr/\(k)_\(f).png"),440,440,relief:1.15,weave:0.05)}}}
